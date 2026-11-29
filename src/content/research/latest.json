@@ -1,12 +1,36 @@
 {
  "schema": 1,
- "updated": "2026-11-26",
+ "updated": "2026-11-29",
  "counts": {
   "experiments": 7,
   "labs": 12,
   "recordings": 1770
  },
  "findings": [
+  {
+   "id": "2026-11-29-physics-plus-five-marks",
+   "date": "2026-11-29",
+   "grade": "exploratory",
+   "scope": [
+    "Across labs"
+   ],
+   "title": "Physics plus five marked tests from a new lab places VT1 better than a model trained on thousands of marks from other labs",
+   "summary": "We asked whether what separates a physics-only answer from a lab's VT1 marks is mostly one number per lab. A detector taught only by simulated physiology was shifted by a single offset per lab, the typical gap on five tests that lab had marked. On the lab's other tests it placed VT1 about 215 mL/min from the experts, closer than trees trained on every other lab's marks (by about 8 mL/min) and than the current production model (by about 15 mL/min). The gain was largest in the labs where every label-trained model does worst, and it was a loss in the two largest labs, where five marks give a noisy offset. It does not work for VT2, and it adds nothing to a model that already learned from many labs' marks. The gap between physics and how a lab marks VT1 is largely a lab constant, which suggests a new clinic could calibrate VT1 from five marked tests.",
+   "method": "Each lab held out in turn; 20 random sets of five marked recordings per lab; offset is the median gap between mark and the physics-only answer on them; scored on the lab's remaining tests, compared test by test with trees trained on all other labs and with the current production model through its production path; criterion fixed in advance.",
+   "task": "labelling"
+  },
+  {
+   "id": "2026-11-29-live-reader",
+   "date": "2026-11-29",
+   "grade": "exploratory",
+   "scope": [
+    "Across labs"
+   ],
+   "title": "Reading the intensity domain live, with no maximum, is not yet accurate enough; on step tests the answer is in the person's own earlier stages",
+   "summary": "We asked whether a model can say during the test, from the breaths so far, whether VT1 has been passed, without knowing the person's maximum. It used only signals that carry their own scale (ventilatory equivalents, gas ratios, end-tidal pressures and the slopes of logged flows) and a representation learned without labels. On labs it had never seen it reached a firm call in about 9 tests out of 10, typically two minutes after the expert's mark, early in about one test in six, and the VO2 it named was about 440 mL/min off, against about 240 for the current production model reading the whole test afterwards. Without the learned representation or without the slopes, early calls doubled and the VO2 named was much further off. Our own criteria, written in advance, compared typical delays, which reward calling early; they are replaced by a comparison at an equal share of early calls. On step tests, three readers that answer every second read heavy stages as moderate; a reader that answers at the end of each stage, comparing each ratio with its own lowest value so far and with the previous stage, was right far more often on simulated four-minute stages and somewhat more often on real step tests.",
+   "method": "Each lab held out in turn; tests replayed second by second with no look-ahead; three seeds; compared with the same read-out without the learned representation and without slopes; step tests scored at stage ends against the experts' marks, plus simulated six-stage protocols with known thresholds; criteria fixed in advance.",
+   "task": "method"
+  },
   {
    "id": "2026-11-26-physics-as-starting-point",
    "date": "2026-11-26",
@@ -15,7 +39,7 @@
     "Across labs"
    ],
    "title": "Starting from what physics says, and learning only the correction, places VT1 better than learning from expert marks alone",
-   "summary": "We asked whether a detector taught only by simulated physiology can help a model trained on expert marks. The model was given the physics answer as its starting point and learned only how far the experts' mark sits from it. On labs it had never seen, it placed VT1 about 10 to 20 mL/min closer to the experts than the same model without the physics, with 400 labelled tests, in three independent samples of labelled tests and simulations; with all labelled tests the gain stayed at about 15 mL/min instead of fading. Physics carries something about VT1 that thousands of expert marks do not teach. Handing the physics answer to the model as one more input helped far less, and adding simulated tests to the training data had not helped at all. On VT2 the same starting point made things worse, so this is a VT1 method. A paired comparison with the current production model is pending.",
+   "summary": "We asked whether a detector taught only by simulated physiology can help a model trained on expert marks. The model was given the physics answer as its starting point and learned only how far the experts' mark sits from it. On labs it had never seen, it placed VT1 about 10 to 20 mL/min closer to the experts than the same model without the physics, with 400 labelled tests, in three independent samples of labelled tests and simulations; with all labelled tests the gain stayed at about 15 mL/min instead of fading. Physics carries something about VT1 that thousands of expert marks do not teach. Handing the physics answer to the model as one more input helped far less, and adding simulated tests to the training data had not helped at all. On VT2 the same starting point made things worse, so this is a VT1 method. Compared test by test with the current production model through its production path, it placed VT1 about 20 mL/min closer to the experts in all three samples, and was level on VT2.",
    "method": "Teacher: gradient-boosted trees trained only on simulated tests. Students: the same trees trained on 100, 400 or all real labelled tests, either plain, with the teacher's answer as an input, or learning the expert mark minus the teacher's answer; each lab held out in turn, three random samples of labelled tests and three simulation seeds; criteria fixed in advance, compared test by test with the plain trees trained on the same sample.",
    "task": "thresholds"
   },
@@ -374,7 +398,7 @@
  ],
  "benchmarks": {
   "schema": 1,
-  "computed": "2026-11-26",
+  "computed": "2026-11-29",
   "thresholds": {
    "status": "measured",
    "unit": "mL/min",
@@ -383,7 +407,7 @@
      "guess": 265,
      "breakpoints": 498,
      "production": 230,
-     "research": 213,
+     "research": 186,
      "floor": 192,
      "n_tests": 2317,
      "n_labs": 12
@@ -392,7 +416,7 @@
      "guess": 155,
      "breakpoints": 208,
      "production": 138,
-     "research": 131,
+     "research": 130,
      "floor": 122,
      "n_tests": 2099,
      "n_labs": 12
@@ -438,6 +462,11 @@
      "date": "2026-11-23",
      "VT1": 213,
      "VT2": 131
+    },
+    {
+     "date": "2026-11-26",
+     "VT1": 186,
+     "VT2": 130
     }
    ]
   },
@@ -453,7 +482,7 @@
        "n": 758,
        "guess": 201,
        "production": 173,
-       "research": 172
+       "research": 169
       },
       {
        "axis": "Modality",
@@ -461,7 +490,7 @@
        "n": 37,
        "guess": 467,
        "production": 334,
-       "research": 154
+       "research": 140
       },
       {
        "axis": "Modality",
@@ -469,7 +498,7 @@
        "n": 1522,
        "guess": 292,
        "production": 255,
-       "research": 234
+       "research": 196
       },
       {
        "axis": "Protocol",
@@ -477,7 +506,7 @@
        "n": 393,
        "guess": 224,
        "production": 178,
-       "research": 160
+       "research": 136
       },
       {
        "axis": "Protocol",
@@ -485,7 +514,7 @@
        "n": 396,
        "guess": 204,
        "production": 184,
-       "research": 182
+       "research": 198
       },
       {
        "axis": "Protocol",
@@ -493,7 +522,7 @@
        "n": 1528,
        "guess": 291,
        "production": 255,
-       "research": 234
+       "research": 196
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -501,7 +530,7 @@
        "n": 773,
        "guess": 140,
        "production": 117,
-       "research": 121
+       "research": 111
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -509,7 +538,7 @@
        "n": 778,
        "guess": 265,
        "production": 237,
-       "research": 230
+       "research": 189
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -517,11 +546,11 @@
        "n": 766,
        "guess": 391,
        "production": 335,
-       "research": 288
+       "research": 260
       }
      ],
      "labs_held_out": 12,
-     "labs_research_beats_guess": 10
+     "labs_research_beats_guess": 12
     },
     "VT2": {
      "groups": [
@@ -531,7 +560,7 @@
        "n": 631,
        "guess": 136,
        "production": 119,
-       "research": 116
+       "research": 118
       },
       {
        "axis": "Modality",
@@ -539,7 +568,7 @@
        "n": 37,
        "guess": 234,
        "production": 185,
-       "research": 136
+       "research": 132
       },
       {
        "axis": "Modality",
@@ -547,7 +576,7 @@
        "n": 1431,
        "guess": 161,
        "production": 144,
-       "research": 138
+       "research": 135
       },
       {
        "axis": "Protocol",
@@ -563,7 +592,7 @@
        "n": 345,
        "guess": 138,
        "production": 128,
-       "research": 125
+       "research": 129
       },
       {
        "axis": "Protocol",
@@ -571,7 +600,7 @@
        "n": 1436,
        "guess": 161,
        "production": 144,
-       "research": 137
+       "research": 135
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -579,7 +608,7 @@
        "n": 702,
        "guess": 106,
        "production": 98,
-       "research": 92
+       "research": 85
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -587,7 +616,7 @@
        "n": 697,
        "guess": 162,
        "production": 149,
-       "research": 143
+       "research": 134
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -595,11 +624,11 @@
        "n": 700,
        "guess": 197,
        "production": 166,
-       "research": 158
+       "research": 171
       }
      ],
      "labs_held_out": 12,
-     "labs_research_beats_guess": 10
+     "labs_research_beats_guess": 11
     }
    }
   },
@@ -1361,6 +1390,24 @@
      "n_train": 100,
      "VT1": 253,
      "VT2": 172
+    },
+    {
+     "date": "2026-11-26",
+     "kind": "physics teacher plus one offset per lab",
+     "model_kb": 0,
+     "train_cpu_min": 0.1,
+     "n_train": 5,
+     "VT1": 194,
+     "VT2": 155
+    },
+    {
+     "date": "2026-11-26",
+     "kind": "physics teacher plus one offset per lab",
+     "model_kb": 0,
+     "train_cpu_min": 0.1,
+     "n_train": 5,
+     "VT1": 186,
+     "VT2": 130
     }
    ]
   }
