@@ -384,6 +384,10 @@
  ],
  "corrections": [
   {
+   "date": "2026-11-30",
+   "text": "From 29 November the benchmark chart showed the best research model about 186 mL/min from the experts on VT1, closer than the experts' own agreement allows. That number came from a method that calibrates on a few marked tests of the lab being scored, and its averaging over repeated draws used most of that lab's marks, so it was not comparable with the other results. It is removed from the chart, and the page now refuses any result below the experts' floor until it is checked. The best comparable result is about 205 mL/min."
+  },
+  {
    "date": "2026-11-19",
    "text": "From one random seed we wrote that the small network was about 20 mL/min worse than the tree model on VT1 and did not beat a cohort-typical guess on VT2. Averaged over three seeds it is level with the trees on VT1 and does beat the guess on VT2, though it stays behind the trees there. One seed of this network is not enough to judge it."
   },
@@ -398,7 +402,7 @@
  ],
  "benchmarks": {
   "schema": 1,
-  "computed": "2026-11-29",
+  "computed": "2026-11-30",
   "thresholds": {
    "status": "measured",
    "unit": "mL/min",
@@ -407,7 +411,7 @@
      "guess": 265,
      "breakpoints": 498,
      "production": 230,
-     "research": 186,
+     "research": 205,
      "floor": 192,
      "n_tests": 2317,
      "n_labs": 12
@@ -416,7 +420,7 @@
      "guess": 155,
      "breakpoints": 208,
      "production": 138,
-     "research": 130,
+     "research": 131,
      "floor": 122,
      "n_tests": 2099,
      "n_labs": 12
@@ -465,8 +469,13 @@
     },
     {
      "date": "2026-11-26",
-     "VT1": 186,
-     "VT2": 130
+     "VT1": 207,
+     "VT2": 131
+    },
+    {
+     "date": "2026-11-29",
+     "VT1": 205,
+     "VT2": 131
     }
    ]
   },
@@ -482,7 +491,7 @@
        "n": 758,
        "guess": 201,
        "production": 173,
-       "research": 169
+       "research": 165
       },
       {
        "axis": "Modality",
@@ -490,7 +499,7 @@
        "n": 37,
        "guess": 467,
        "production": 334,
-       "research": 140
+       "research": 154
       },
       {
        "axis": "Modality",
@@ -498,7 +507,7 @@
        "n": 1522,
        "guess": 292,
        "production": 255,
-       "research": 196
+       "research": 227
       },
       {
        "axis": "Protocol",
@@ -506,7 +515,7 @@
        "n": 393,
        "guess": 224,
        "production": 178,
-       "research": 136
+       "research": 150
       },
       {
        "axis": "Protocol",
@@ -514,7 +523,7 @@
        "n": 396,
        "guess": 204,
        "production": 184,
-       "research": 198
+       "research": 181
       },
       {
        "axis": "Protocol",
@@ -522,7 +531,7 @@
        "n": 1528,
        "guess": 291,
        "production": 255,
-       "research": 196
+       "research": 226
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -530,7 +539,7 @@
        "n": 773,
        "guess": 140,
        "production": 117,
-       "research": 111
+       "research": 118
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -538,7 +547,7 @@
        "n": 778,
        "guess": 265,
        "production": 237,
-       "research": 189
+       "research": 223
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -546,11 +555,11 @@
        "n": 766,
        "guess": 391,
        "production": 335,
-       "research": 260
+       "research": 277
       }
      ],
      "labs_held_out": 12,
-     "labs_research_beats_guess": 12
+     "labs_research_beats_guess": 10
     },
     "VT2": {
      "groups": [
@@ -560,7 +569,7 @@
        "n": 631,
        "guess": 136,
        "production": 119,
-       "research": 118
+       "research": 116
       },
       {
        "axis": "Modality",
@@ -568,7 +577,7 @@
        "n": 37,
        "guess": 234,
        "production": 185,
-       "research": 132
+       "research": 136
       },
       {
        "axis": "Modality",
@@ -576,7 +585,7 @@
        "n": 1431,
        "guess": 161,
        "production": 144,
-       "research": 135
+       "research": 138
       },
       {
        "axis": "Protocol",
@@ -592,7 +601,7 @@
        "n": 345,
        "guess": 138,
        "production": 128,
-       "research": 129
+       "research": 125
       },
       {
        "axis": "Protocol",
@@ -600,7 +609,7 @@
        "n": 1436,
        "guess": 161,
        "production": 144,
-       "research": 135
+       "research": 137
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -608,7 +617,7 @@
        "n": 702,
        "guess": 106,
        "production": 98,
-       "research": 85
+       "research": 92
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -616,7 +625,7 @@
        "n": 697,
        "guess": 162,
        "production": 149,
-       "research": 134
+       "research": 143
       },
       {
        "axis": "Fitness (VO2 peak)",
@@ -624,11 +633,11 @@
        "n": 700,
        "guess": 197,
        "production": 166,
-       "research": 171
+       "research": 158
       }
      ],
      "labs_held_out": 12,
-     "labs_research_beats_guess": 11
+     "labs_research_beats_guess": 10
     }
    }
   },
@@ -1390,24 +1399,6 @@
      "n_train": 100,
      "VT1": 253,
      "VT2": 172
-    },
-    {
-     "date": "2026-11-26",
-     "kind": "physics teacher plus one offset per lab",
-     "model_kb": 0,
-     "train_cpu_min": 0.1,
-     "n_train": 5,
-     "VT1": 194,
-     "VT2": 155
-    },
-    {
-     "date": "2026-11-26",
-     "kind": "physics teacher plus one offset per lab",
-     "model_kb": 0,
-     "train_cpu_min": 0.1,
-     "n_train": 5,
-     "VT1": 186,
-     "VT2": 130
     }
    ]
   }
