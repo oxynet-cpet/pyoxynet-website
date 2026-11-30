@@ -137,8 +137,8 @@ export function aiEra() {
 
   const main = `
     ${eyebrow(`Part One ${SEP} 1.4`)}
-    ${h1('One engine, three doors', 'margin-bottom:14px')}
-    <p style="font-size:17px;line-height:1.5;color:${L.strong};font-weight:500;margin:0 0 18px;max-width:620px">A person in the browser, a product over REST and an AI agent over MCP all reach the same engine, hosted or inside the institution.</p>
+    ${h1('One engine, from the cart to the cloud', 'margin-bottom:14px')}
+    <p style="font-size:17px;line-height:1.5;color:${L.strong};font-weight:500;margin:0 0 18px;max-width:620px">Oxynet goes in at any layer of the CPET pipeline: on the device and inside your own systems, with Oxynet Runner, custom work built with you; on your own computer once the test is exported, with Oxynet Desktop; and online, through the browser, REST or MCP.</p>
     ${figCollective()}
     ${caption(`Breath by breath as the cart wrote it, stacked into channels, and read by models trained on ${CORPUS.tests}. With no model named, a committee of networks and gradient-boosted trees answers. The same recording on the same model version returns the same answer, and every response names the version.`, 'max-width:620px')}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px">
@@ -148,11 +148,11 @@ export function aiEra() {
     </div>
     <div style="margin-top:18px">
       ${where('Cloud', 'The hosted API. Nothing to deploy, models always current.', icons.cloud)}
-      ${where('Local', 'Oxynet Desktop, on a computer inside the institution, for recordings that must not leave it. In preview.', icons.local)}
-      ${where('Device', 'Not a product yet: the convolutional models are small enough for on-device runtimes, so interpretation during the test can be scoped with a partner.', icons.device)}
+      ${where('Local', 'Oxynet Desktop, on a computer inside the institution, for recordings that must not leave it (preview). Oxynet Runner, the same engine inside your own systems such as REDCap, is custom work built with you.', icons.local)}
+      ${where('Device', 'Oxynet Runner on the device, for interpretation during the test: custom work with the manufacturer. Live thresholds need models that read a test as it runs, which is research.', icons.device)}
     </div>`
 
-  return page({ id: 'p8', body: rh('1.4 One engine, three doors') + wide(main) + folio('8') })
+  return page({ id: 'p8', body: rh('1.4 From the cart to the cloud') + wide(main) + folio('8') })
 }
 
 // ------------------------------------------------------------------ p.9

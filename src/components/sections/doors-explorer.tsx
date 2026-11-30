@@ -1,51 +1,190 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { DemoPlayerLazy } from '@/components/demo/demo-player-lazy'
-import { DuckMark } from '@/components/shared/duck-mark'
 import { GradientText } from '@/components/shared/gradient-text'
-import { IconAgent, IconApi, IconBrowser } from '@/components/shared/icons'
+import {
+  IconAgent,
+  IconApi,
+  IconBrowser,
+  IconChevron,
+  IconDesktop,
+  IconManufacturer,
+  IconPointer,
+  IconServer,
+} from '@/components/shared/icons'
 import type { DemoScript } from '@/content/demos/types'
 
-export type DoorId = 'browser' | 'api' | 'mcp'
+export type DoorId = 'live' | 'runner' | 'desktop' | 'browser' | 'api' | 'mcp'
 
 const APP_URL = 'https://app.oxynet.net'
 
 /**
- * The three doors, drawn as one map: an export goes in on the left, the engine
- * sits in the middle, and the three ways to reach it leave on the right. The
- * map is also the selector. Choosing a door lights its rail and swaps the
- * panel underneath to that door's copy and that door's demo, so the picture and
- * the explanation can never describe different things.
+ * Where Oxynet goes in, drawn along the data's own path (founder, 2026-11-29).
  *
- * The idea is the tool map from Aceternity's SaaS landing page, redrawn in
- * this site's own ink: thick tracks, small travelling dashes, labelled pills.
+ * A test starts on the device, passes through the vendor software and often a
+ * data system such as REDCap: that is the customer's ecosystem, inside their
+ * network. Exporting a file takes the data out of the ecosystem but keeps it
+ * in the network; uploading it takes it out of the network. The exported file
+ * is therefore one point downstream, not the start of everything, and Oxynet is
+ * meant to sit at any of these layers:
+ *
+ *   the device            Oxynet Runner, live         custom
+ *   the ecosystem         Oxynet Runner               custom
+ *   the network (file)    Oxynet Desktop              preview, for everyone
+ *   online (file)         Oxynet Browser, API, MCP    production / available
+ *
+ * Every block that is Oxynet says so by name; the customer's own stages do
+ * not. The four frames carry a faint tint each (the --zone-* tokens), and the
+ * map is also the selector: choosing a door lights its rails and swaps the
+ * panel underneath to that door's copy and its demo, or its facts where there
+ * is no demo. A door that is not a product today is drawn as such: a dotted
+ * rail with no traffic and a Custom badge. Who each door is for is said in the
+ * section's intro and on each door, not with a role picker (founder,
+ * 2026-11-29). pyoxynet is deliberately not a door: it runs the open research
+ * models, not this engine, so the section points at it underneath.
  */
 
 type Cta = { label: string; href: string; external?: boolean; primary?: boolean }
+type Tag = 'preview' | 'custom'
 
 type Door = {
   id: DoorId
   label: string
-  endpoint: string
+  endpoint?: string
+  tag?: Tag
   who: string
   Icon: (p: { className?: string }) => JSX.Element
+  /** False for a door that is not a product today: no traffic on its rails. */
+  live: boolean
   headline: ReactNode
   body: string[]
   steps?: string[]
   extra?: ReactNode
   note?: string
+  /** Shown where the demo would be, for a door that has none. */
+  product?: string
+  facts?: [string, string][]
   ctas: Cta[]
 }
 
-function makeDoors(formats: number, retentionHours: number): Door[] {
+const TAG_LABEL: Record<Tag, string> = { preview: 'Preview', custom: 'Custom' }
+
+const TAG_CLASS: Record<Tag, string> = {
+  preview: 'text-sky-500 border-sky-500/40 bg-sky-500/10',
+  custom: 'text-ink-subtle border-dashed border-ink-faint/60',
+}
+
+function TagBadge({ tag }: { tag: Tag }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded border px-1.5 py-px font-mono text-[9px] uppercase tracking-[0.12em] whitespace-nowrap ${TAG_CLASS[tag]}`}
+    >
+      {TAG_LABEL[tag]}
+    </span>
+  )
+}
+
+/** Pre-filled mail links, handed in by the server component so the module that
+ * builds them (and the data it imports) stays out of the client bundle. */
+export type DoorLinks = { desktop: string; runner: string; partnership: string }
+
+function makeDoors(formats: number, retentionHours: number, links: DoorLinks): Door[] {
   return [
     {
+      id: 'live',
+      label: 'Oxynet Runner',
+      tag: 'custom',
+      who: 'Live, on the device',
+      Icon: IconManufacturer,
+      live: false,
+      headline: (
+        <>
+          Interpretation <GradientText>while the test runs.</GradientText>
+        </>
+      ),
+      body: [
+        'Oxynet Runner, on the device or on the computer the cart reports to, reads the breaths as they arrive, so the analysis is there during the test rather than after an export. It is built with the manufacturer for that device, its data stream and its software, and stays inside them.',
+        'This is custom work, discussed with you, not a shipping product. Live thresholds need models that read a test as it runs, and that work is in research now.',
+      ],
+      product: 'Oxynet Runner, live',
+      facts: [
+        ['Status', 'Custom, discussed with you'],
+        ['Where', 'The cart, or the computer it reports to'],
+        ['Reads', 'The breaths as they arrive'],
+        ['Leaves your ecosystem', 'Nothing'],
+        ['Live thresholds', 'Research'],
+      ],
+      ctas: [
+        { label: 'Discuss an integration', href: links.partnership, primary: true },
+        { label: 'Deployment options', href: '/developers/partners#deployment' },
+      ],
+    },
+    {
+      id: 'runner',
+      label: 'Oxynet Runner',
+      tag: 'custom',
+      who: 'In vendor software and data systems',
+      Icon: IconServer,
+      live: false,
+      headline: (
+        <>
+          Results back in <GradientText>your own system.</GradientText>
+        </>
+      ),
+      body: [
+        'Oxynet Runner is the engine without a window, working inside your ecosystem: beside the vendor software, or within a data management system such as REDCap. New tests reach it where they already live, it analyses them, and the results go back into the same record. Nothing is exported by hand, and nothing leaves your network.',
+        'Every ecosystem is different, so Runner is configured with you. Tell us where your tests live and how they arrive there.',
+      ],
+      product: 'Oxynet Runner',
+      facts: [
+        ['Status', 'Custom, configured for your system'],
+        ['Works with', 'Vendor software, REDCap and other data systems'],
+        ['Writes results to', 'The same record'],
+        ['Leaves your network', 'Nothing'],
+        ['Shares its engine with', 'Oxynet Desktop'],
+      ],
+      ctas: [{ label: 'Tell us where your tests live', href: links.runner, primary: true }],
+    },
+    {
+      id: 'desktop',
+      label: 'Oxynet Desktop',
+      tag: 'preview',
+      who: 'For everyone, on your own computer',
+      Icon: IconDesktop,
+      live: true,
+      headline: (
+        <>
+          Your exported files, <GradientText>on your own computer.</GradientText>
+        </>
+      ),
+      body: [
+        'Once a test is exported, Oxynet Desktop reads the file on a computer inside your network: the ventilatory thresholds, substrate use and FATMAX, and the oscillation analysis, for one file or a whole folder into one table. It makes no network connection, at install or ever.',
+        'It is for everyone: one licence per computer, issued by hand while the application is in preview, and an MSI installer for the IT department; we go through the installation with them. Desktop and Runner share one engine, so a lab can start on its exported files and add Oxynet Runner inside its own systems later.',
+      ],
+      steps: [
+        'Install it on Windows 10 or 11, or on a Mac with Apple Silicon.',
+        'Send us the code the application shows, and we reply with a licence file.',
+        'Open an export or a folder. The results stay on the computer and export to Excel or CSV.',
+      ],
+      note: 'Research software in preview: it gives measurements, not a diagnosis. Oscillation analysis is beta, developed on one heart-failure cohort with transportability untested. Every result names the model and version that produced it.',
+      product: 'Oxynet Desktop',
+      facts: [
+        ['Runs on', 'Windows 10 or 11 (64-bit), and Macs with Apple Silicon'],
+        ['Reads', 'Exported files, one at a time or a whole folder'],
+        ['Network', 'None. Nothing leaves the computer through it'],
+        ['Licence', 'One per computer, issued by hand'],
+        ['For IT', 'An MSI installer that installs for every user of the computer'],
+      ],
+      ctas: [{ label: 'Ask for a licence', href: links.desktop, primary: true }],
+    },
+    {
       id: 'browser',
-      label: 'Browser',
+      label: 'Oxynet Browser',
       endpoint: 'app.oxynet.net',
-      who: 'For clinicians and labs',
+      who: 'For clinicians, labs and students',
       Icon: IconBrowser,
+      live: true,
       headline: (
         <>
           Drop the file in. <GradientText>Read the physiology out.</GradientText>
@@ -64,10 +203,11 @@ function makeDoors(formats: number, retentionHours: number): Door[] {
     },
     {
       id: 'api',
-      label: 'REST API',
+      label: 'Oxynet API',
       endpoint: '/v1/cpet',
-      who: 'For software and device makers',
+      who: 'For software, pipelines and cohorts',
       Icon: IconApi,
+      live: true,
       headline: (
         <>
           A physiology engine <GradientText>behind your system.</GradientText>
@@ -76,6 +216,7 @@ function makeDoors(formats: number, retentionHours: number): Door[] {
       body: [
         'Call Oxynet from the software you already ship. Send the recording, receive structured measurements, display them in your own interface. Your product, your reporting, our physiology.',
         `Upload the vendor file exactly as exported and work with the handle you get back. ${formats} export formats are detected automatically, so nothing upstream has to normalise units or columns first.`,
+        'One key covers the API and MCP, and online every way in answers with the same method: the one with the best measured record on that kind of test.',
       ],
       steps: [
         'Integrate the Oxynet API into your existing CPET software or device platform.',
@@ -104,10 +245,11 @@ function makeDoors(formats: number, retentionHours: number): Door[] {
     },
     {
       id: 'mcp',
-      label: 'MCP',
+      label: 'Oxynet MCP',
       endpoint: '/oxynet-mcp',
-      who: 'For AI assistants and cohorts',
+      who: 'For AI assistants and agents',
       Icon: IconAgent,
+      live: true,
       headline: (
         <>
           Not the model&apos;s opinion. <GradientText>Oxynet&apos;s measurement.</GradientText>
@@ -144,42 +286,102 @@ function makeDoors(formats: number, retentionHours: number): Door[] {
 }
 
 // ── The map ──────────────────────────────────────────────────────────────────
-// Everything is placed in one 1000 x 400 frame. The SVG rails use it as their
-// viewBox and the HTML nodes are positioned in percentages of it, and the box
-// holding both keeps the same 5:2 ratio, so a rail always meets its node.
+// Everything is placed in one 1000 x 392 frame. The SVG rails and boundaries
+// use it as their viewBox and the HTML nodes are positioned in percentages of
+// it, and the box holding both keeps the same ratio, so a rail always meets
+// its node. The data runs left to right along Y; Oxynet hangs below each layer
+// of the network at DOOR_Y, and the online doors stand in a column at the right.
 
 const W = 1000
-const H = 400
-const MID = H / 2
-const SRC = { x: 110, w: 190 }
-const HUB = { x: 430, w: 200 }
-const DOOR = { x: 850, w: 220 }
-const ROW: Record<DoorId, number> = { browser: 72, api: 200, mcp: 328 }
-const FORK = 620
-const R = 20
+const H = 392
+const Y = 171
+const DOOR_Y = 305
+const DOOR_H = 28
 
-const INTAKE = `M${SRC.x + SRC.w / 2} ${MID} H${HUB.x - HUB.w / 2}`
+/** A frame's tint, from the --zone-* tokens, which flip with the theme. */
+type Zone = 'device' | 'ecosystem' | 'network' | 'online'
+const zone = (z: Zone, alpha?: number) =>
+  alpha === undefined ? `rgb(var(--zone-${z}))` : `rgb(var(--zone-${z}) / ${alpha})`
 
-function branch(y: number) {
-  const from = HUB.x + HUB.w / 2
-  const to = DOOR.x - DOOR.w / 2
-  if (y === MID) return `M${from} ${MID} H${to}`
-  const d = y < MID ? -1 : 1
-  return `M${from} ${MID} H${FORK - R} Q${FORK} ${MID} ${FORK} ${MID + d * R} V${y - d * R} Q${FORK} ${y} ${FORK + R} ${y} H${to}`
+type Box = { x0: number; y0: number; x1: number; y1: number; label: string; zone: Zone; dash?: string }
+const NETWORK: Box = { x0: 6, y0: 8, x1: 724, y1: 384, label: 'Your network', zone: 'network' }
+const ECOSYSTEM: Box = { x0: 18, y0: 52, x1: 494, y1: 370, label: 'Your ecosystem', zone: 'ecosystem', dash: '6 5' }
+const DEVICE: Box = { x0: 34, y0: 96, x1: 206, y1: 356, label: 'The device', zone: 'device', dash: '2 4' }
+const ONLINE: Box = { x0: 738, y0: 8, x1: 994, y1: 384, label: 'Online', zone: 'online' }
+const BOXES = [NETWORK, ECOSYSTEM, DEVICE, ONLINE]
+
+const STAGES = [
+  { id: 'cart', label: 'Metabolic cart', sub: 'breaths, as they happen', x: 120, w: 124 },
+  { id: 'vendor', label: 'Vendor software', sub: 'acquisition, reports', x: 280, w: 116 },
+  { id: 'system', label: 'Data system', sub: 'REDCap and the like', x: 410, w: 116 },
+  { id: 'file', label: 'Exported file', sub: 'CSV, XLSX, XML and more', x: 592, w: 144 },
+] as const
+type StageId = (typeof STAGES)[number]['id']
+const stage = (id: StageId) => STAGES.find((s) => s.id === id)!
+const right = (s: { x: number; w: number }) => s.x + s.w / 2
+const left = (s: { x: number; w: number }) => s.x - s.w / 2
+
+type Below = 'live' | 'runner' | 'desktop'
+type Online = 'browser' | 'api' | 'mcp'
+const BELOW_IDS: Below[] = ['live', 'runner', 'desktop']
+const ONLINE_IDS: Online[] = ['browser', 'api', 'mcp']
+
+/** The doors under the network's layers: centre and width, all at DOOR_Y. */
+const BELOW: Record<Below, { x: number; w: number }> = {
+  live: { x: 120, w: 160 },
+  runner: { x: 345, w: 230 },
+  desktop: { x: 592, w: 180 },
+}
+/** The online doors: one column in the online box, the upload fanning into it.
+ * The column is as wide as the frame allows, and the first row sits low enough
+ * to leave room for the frame's two-line data rule above it. */
+const ONLINE_DOOR = { x: 866, w: 228 }
+const ONLINE_ROW: Record<Online, number> = { browser: 100, api: Y, mcp: 246 }
+const FORK = 731
+const R = 14
+
+const SEGMENTS = [
+  `M${right(stage('cart'))} ${Y} H${left(stage('vendor'))}`,
+  `M${right(stage('vendor'))} ${Y} H${left(stage('system'))}`,
+  `M${right(stage('system'))} ${Y} H${left(stage('file'))}`,
+]
+
+function upload(y: number) {
+  const from = right(stage('file'))
+  const to = ONLINE_DOOR.x - ONLINE_DOOR.w / 2
+  if (y === Y) return `M${from} ${Y} H${to}`
+  const d = y < Y ? -1 : 1
+  return `M${from} ${Y} H${FORK - R} Q${FORK} ${Y} ${FORK} ${Y + d * R} V${y - d * R} Q${FORK} ${y} ${FORK + R} ${y} H${to}`
+}
+
+const down = (x: number, from: number, to: number) => `M${x} ${from} V${to}`
+const STAGE_BOTTOM = Y + 28
+const DOOR_TOP = DOOR_Y - DOOR_H
+
+/** Rails from the data's layer down to each door below it. */
+const INTO: Record<Below, string[]> = {
+  live: [down(stage('cart').x, STAGE_BOTTOM, DOOR_TOP)],
+  runner: [down(stage('vendor').x, STAGE_BOTTOM, DOOR_TOP), down(stage('system').x, STAGE_BOTTOM, DOOR_TOP)],
+  desktop: [down(stage('file').x, STAGE_BOTTOM, DOOR_TOP)],
 }
 
 const pctX = (x: number) => `${(x / W) * 100}%`
 const pctY = (y: number) => `${(y / H) * 100}%`
 
-const VENDORS = ['COSMED', 'Cortex', 'MetaSoft', 'PNOE', 'VO2 Master']
-const ANALYSES: [string, string | null][] = [
-  ['Thresholds', null],
-  ['Oscillation', 'beta'],
-  ['Substrate', null],
-  ['Signal integrity', null],
-]
-
-function Rail({ d, lit }: { d: string; lit: boolean }) {
+function Rail({ d, lit, live }: { d: string; lit: boolean; live: boolean }) {
+  if (!live) {
+    // Not a product today: a dotted line, no track and no traffic.
+    return (
+      <path
+        d={d}
+        fill="none"
+        strokeWidth={1.6}
+        strokeDasharray="1.5 7"
+        strokeLinecap="round"
+        className={`transition-colors duration-300 ${lit ? 'stroke-accent' : 'stroke-ink-faint/70'}`}
+      />
+    )
+  }
   return (
     <g>
       <path
@@ -207,82 +409,84 @@ function Rail({ d, lit }: { d: string; lit: boolean }) {
 /** A dot riding a rail. Negative `begin` so it is mid-journey on first paint. */
 function Packet({ path, dur, begin, lit }: { path: string; dur: number; begin: number; lit: boolean }) {
   return (
-    <circle
-      r={4}
-      className={`motion-reduce:hidden ${lit ? 'fill-accent' : 'fill-ink-faint'}`}
-    >
+    <circle r={4} className={`motion-reduce:hidden ${lit ? 'fill-accent' : 'fill-ink-faint'}`}>
       <animateMotion dur={`${dur}s`} begin={`${-begin}s`} repeatCount="indefinite" path={path} />
     </circle>
+  )
+}
+
+/** A frame: a faint fill of its zone's hue and a line of the same hue. The
+ * frames nest, so the fills add up and the device reads as the deepest. */
+function Boundary({ box }: { box: Box }) {
+  return (
+    <rect
+      x={box.x0}
+      y={box.y0}
+      width={box.x1 - box.x0}
+      height={box.y1 - box.y0}
+      rx={16}
+      strokeWidth={1}
+      strokeDasharray={box.dash}
+      style={{ fill: zone(box.zone, 0.045), stroke: zone(box.zone, 0.45) }}
+    />
   )
 }
 
 function Pill({ x, children }: { x: number; children: ReactNode }) {
   return (
     <span
-      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-background px-2.5 py-0.5 font-mono text-[10px] text-ink-subtle whitespace-nowrap"
-      style={{ left: pctX(x), top: pctY(MID) }}
+      className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-background px-2 py-0.5 font-mono text-[10px] text-ink-subtle whitespace-nowrap"
+      style={{ left: pctX(x), top: pctY(Y) }}
     >
       {children}
     </span>
   )
 }
 
-function SourceCard({ formats }: { formats: number }) {
+/** A frame's name, and under it what its data rule means for the visitor. */
+function ZoneLabel({ z, children, rule }: { z: Zone; children: ReactNode; rule?: string }) {
   return (
-    <div className="glass rounded-2xl border border-hairline p-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint mb-3">
-        Your export
+    <div>
+      <p
+        className="font-mono text-[10px] font-medium uppercase tracking-[0.18em] whitespace-nowrap"
+        style={{ color: zone(z) }}
+      >
+        {children}
       </p>
-      <div className="flex flex-wrap gap-1.5">
-        {VENDORS.map((v) => (
-          <span
-            key={v}
-            className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[11px] text-ink-body"
-          >
-            {v}
-          </span>
-        ))}
-      </div>
-      <p className="mt-3 text-[11px] leading-snug text-ink-subtle">
-        {formats} formats, detected automatically
-      </p>
+      {rule && <p className="mt-0.5 text-[11px] leading-snug text-ink-subtle">{rule}</p>}
     </div>
   )
 }
 
-function HubCard() {
+function StageNode({ label, sub }: { label: string; sub: string }) {
   return (
-    <div className="glass rounded-2xl border border-accent/30 p-4 shadow-[0_0_60px_-20px_rgb(var(--accent-rgb)/0.45)]">
-      <div className="flex items-center gap-2 mb-3">
-        <DuckMark className="w-5 h-5 text-accent" />
-        <span className="font-mono font-bold text-sm gradient-text">Oxynet engine</span>
-      </div>
-      <ul className="space-y-1">
-        {ANALYSES.map(([a, tag]) => (
-          <li key={a} className="flex items-center gap-2 text-[12px] text-ink-body">
-            <span className="h-1 w-1 rounded-full bg-accent/70" />
-            {a}
-            {tag && (
-              <span className="rounded border border-warn/35 px-1 font-mono text-[9px] uppercase tracking-wider text-warn/90">
-                {tag}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+    <div className="rounded-xl border border-hairline bg-background px-2.5 py-2 text-center">
+      <p className="text-[12px] font-semibold leading-tight text-ink-strong">{label}</p>
+      <p className="mt-0.5 text-[10px] leading-tight text-ink-subtle">{sub}</p>
     </div>
   )
 }
 
+/**
+ * A door is a button and has to look like one (founder, 2026-11-29: visitors
+ * did not see that the blocks open). Three cues: a chevron that points right
+ * on a closed door and turns down, to the panel, on the open one; a lift and an
+ * accent edge on hover; and, until the visitor first touches a door, a soft
+ * highlight that walks along the doors in the data's order (`hint`).
+ */
 function DoorButton({
   door,
   active,
+  hint,
   onSelect,
+  onEngage,
   idPrefix,
 }: {
   door: Door
   active: boolean
+  hint: boolean
   onSelect: () => void
+  onEngage: () => void
   idPrefix: string
 }) {
   return (
@@ -293,101 +497,175 @@ function DoorButton({
       aria-selected={active}
       aria-controls="door-panel"
       onClick={onSelect}
+      onPointerEnter={onEngage}
+      onFocus={onEngage}
       className={[
-        'w-full text-left rounded-2xl border p-3.5 transition-all duration-300',
+        'group w-full cursor-pointer text-left rounded-2xl border px-3 py-3 transition-all duration-300 ease-out',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60',
         active
           ? 'glass border-accent/50 shadow-[0_0_40px_-18px_rgb(var(--accent-rgb)/0.6)]'
-          : 'border-hairline bg-background/60 hover:border-ink-faint',
+          : [
+              door.live ? '' : 'border-dashed',
+              hint
+                ? '-translate-y-0.5 border-accent/45 bg-background shadow-[0_8px_28px_-14px_rgb(var(--accent-rgb)/0.55)]'
+                : 'border-hairline bg-background/80',
+              'hover:-translate-y-0.5 hover:border-accent/45 hover:bg-background hover:shadow-[0_8px_28px_-14px_rgb(var(--accent-rgb)/0.55)]',
+            ].join(' '),
       ].join(' ')}
     >
-      <span className="flex items-center gap-3">
-        <door.Icon className={`w-5 h-5 flex-shrink-0 ${active ? 'text-accent' : 'text-ink-subtle'}`} />
-        <span className="min-w-0">
-          <span className="flex items-baseline gap-2">
+      <span className="flex items-center gap-2.5">
+        <door.Icon
+          className={`w-5 h-5 flex-shrink-0 transition-colors duration-300 ${
+            active || hint ? 'text-accent' : 'text-ink-subtle group-hover:text-accent'
+          }`}
+        />
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="text-sm font-semibold text-foreground">{door.label}</span>
-            <span className="truncate font-mono text-[10px] text-ink-faint">{door.endpoint}</span>
+            {door.tag ? (
+              <TagBadge tag={door.tag} />
+            ) : (
+              <span className="truncate font-mono text-[10px] text-ink-faint">{door.endpoint}</span>
+            )}
           </span>
-          <span className="block text-[11px] text-ink-subtle">{door.who}</span>
+          <span className="block text-[11px] leading-snug text-ink-subtle">{door.who}</span>
         </span>
+        <IconChevron
+          className={`w-4 h-4 flex-shrink-0 transition-all duration-300 ease-out ${
+            active
+              ? 'rotate-90 text-accent'
+              : hint
+                ? 'translate-x-0.5 text-accent'
+                : 'text-ink-faint group-hover:translate-x-0.5 group-hover:text-accent'
+          }`}
+        />
       </span>
     </button>
   )
 }
 
-/** Wide screens: the map, left to right. */
+type MapProps = {
+  doors: Door[]
+  active: DoorId
+  hint: DoorId | null
+  /** What each frame's data rule means, ordered strictest first. */
+  rules: Record<Zone, string>
+  onSelect: (id: DoorId) => void
+  onEngage: () => void
+}
+
+/** Wide screens (xl and up, where the container is at its full 1152px and every
+ * door fits on its row): the data's path left to right, Oxynet below each layer. */
 function FlowMap({
   doors,
   active,
+  hint,
+  rules,
   onSelect,
-  formats,
-}: {
-  doors: Door[]
-  active: DoorId
-  onSelect: (id: DoorId) => void
-  formats: number
-}) {
+  onEngage,
+}: MapProps) {
+  const byId = Object.fromEntries(doors.map((d) => [d.id, d])) as Record<DoorId, Door>
   return (
-    <div className="relative hidden lg:block" style={{ aspectRatio: `${W} / ${H}` }}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <Rail d={INTAKE} lit />
-        {doors.map((d) => (
-          <Rail key={d.id} d={branch(ROW[d.id])} lit={d.id === active} />
-        ))}
-        {[0, 0.8].map((b) => (
-          <Packet key={b} path={INTAKE} dur={1.6} begin={b} lit={false} />
-        ))}
-        {doors.map((d, i) =>
-          [0, 1.1].map((b) => (
-            <Packet
-              key={`${d.id}-${b}`}
-              path={branch(ROW[d.id])}
-              dur={2.2}
-              begin={b + i * 0.35}
-              lit={d.id === active}
-            />
-          )),
-        )}
-      </svg>
+    <div className="hidden xl:block">
+      <div className="relative" style={{ aspectRatio: `${W} / ${H}` }}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
+          {BOXES.map((b) => (
+            <Boundary key={b.label} box={b} />
+          ))}
 
-      <Pill x={(SRC.x + SRC.w / 2 + HUB.x - HUB.w / 2) / 2}>as exported</Pill>
-      <Pill x={(HUB.x + HUB.w / 2 + FORK - R) / 2}>JSON</Pill>
+          {/* The data's own path: the device, the ecosystem, the export. */}
+          {SEGMENTS.map((d) => (
+            <Rail key={d} d={d} lit={false} live />
+          ))}
+          {SEGMENTS.map((d, i) => (
+            <Packet key={`p-${d}`} path={d} dur={1.4} begin={i * 0.45} lit={false} />
+          ))}
 
-      <div
-        className="absolute -translate-y-1/2"
-        style={{ left: pctX(SRC.x - SRC.w / 2), width: pctX(SRC.w), top: pctY(MID) }}
-      >
-        <SourceCard formats={formats} />
-      </div>
-      <div
-        className="absolute -translate-y-1/2"
-        style={{ left: pctX(HUB.x - HUB.w / 2), width: pctX(HUB.w), top: pctY(MID) }}
-      >
-        <HubCard />
-      </div>
-      <div role="tablist" aria-label="Ways to reach Oxynet">
-        {doors.map((d) => (
+          {/* Uploading the export: the online doors. */}
+          {ONLINE_IDS.map((id) => (
+            <Rail key={id} d={upload(ONLINE_ROW[id])} lit={id === active} live />
+          ))}
+          {ONLINE_IDS.map((id, i) => (
+            <Packet key={`u-${id}`} path={upload(ONLINE_ROW[id])} dur={1.8} begin={i * 0.5} lit={id === active} />
+          ))}
+
+          {/* Oxynet below each layer inside the network. */}
+          {BELOW_IDS.map((id) =>
+            INTO[id].map((d) => <Rail key={d} d={d} lit={id === active} live={byId[id].live} />),
+          )}
+          {INTO.desktop.map((d) => (
+            <Packet key={`i-${d}`} path={d} dur={1.2} begin={0} lit={active === 'desktop'} />
+          ))}
+        </svg>
+
+        {BOXES.map((b) => (
           <div
-            key={d.id}
-            className="absolute -translate-y-1/2"
-            style={{ left: pctX(DOOR.x - DOOR.w / 2), width: pctX(DOOR.w), top: pctY(ROW[d.id]) }}
+            key={b.label}
+            className="absolute"
+            style={{ left: pctX(b.x0 + 12), top: pctY(b.y0 + 10), maxWidth: pctX(b.x1 - b.x0 - 24) }}
           >
-            <DoorButton
-              door={d}
-              active={d.id === active}
-              onSelect={() => onSelect(d.id)}
-              idPrefix="door-tab"
-            />
+            <ZoneLabel z={b.zone} rule={rules[b.zone]}>
+              {b.label}
+            </ZoneLabel>
           </div>
         ))}
+
+        {STAGES.map((s) => (
+          <div key={s.id} className="absolute -translate-y-1/2" style={{ left: pctX(left(s)), width: pctX(s.w), top: pctY(Y) }}>
+            <StageNode label={s.label} sub={s.sub} />
+          </div>
+        ))}
+
+        <Pill x={(right(stage('system')) + left(stage('file'))) / 2}>export</Pill>
+        <Pill x={(right(stage('file')) + FORK - R) / 2}>upload</Pill>
+
+        <div role="tablist" aria-label="Where Oxynet goes in">
+          {BELOW_IDS.map((id) => (
+            <div
+              key={id}
+              className="absolute -translate-y-1/2"
+              style={{ left: pctX(BELOW[id].x - BELOW[id].w / 2), width: pctX(BELOW[id].w), top: pctY(DOOR_Y) }}
+            >
+              <DoorButton
+                door={byId[id]}
+                active={id === active}
+                hint={id === hint}
+                onSelect={() => onSelect(id)}
+                onEngage={onEngage}
+                idPrefix="door-tab"
+              />
+            </div>
+          ))}
+          {ONLINE_IDS.map((id) => (
+            <div
+              key={id}
+              className="absolute -translate-y-1/2"
+              style={{
+                left: pctX(ONLINE_DOOR.x - ONLINE_DOOR.w / 2),
+                width: pctX(ONLINE_DOOR.w),
+                top: pctY(ONLINE_ROW[id]),
+              }}
+            >
+              <DoorButton
+                door={byId[id]}
+                active={id === active}
+                hint={id === hint}
+                onSelect={() => onSelect(id)}
+                onEngage={onEngage}
+                idPrefix="door-tab"
+              />
+            </div>
+          ))}
+        </div>
       </div>
+      <p className="mt-4 text-center text-xs text-ink-subtle">Strictest data rules on the left.</p>
     </div>
   )
 }
 
 function VerticalRail({ label }: { label: string }) {
   return (
-    <div className="relative mx-auto h-12 w-2 rounded-full bg-hairline">
+    <div className="relative mx-auto h-10 w-2 rounded-full bg-hairline">
       <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline bg-background px-2.5 py-0.5 font-mono text-[10px] text-ink-subtle whitespace-nowrap">
         {label}
       </span>
@@ -395,35 +673,84 @@ function VerticalRail({ label }: { label: string }) {
   )
 }
 
-/** Narrow screens: the same map, top to bottom. */
+/** Narrow screens: the same path, top to bottom, one card per layer. */
+const LAYERS: { label: string; zone: Zone; stages: string[]; doors: DoorId[]; next?: string }[] = [
+  { label: 'The device', zone: 'device', stages: ['Metabolic cart'], doors: ['live'], next: 'breaths' },
+  { label: 'Your ecosystem', zone: 'ecosystem', stages: ['Vendor software', 'Data system'], doors: ['runner'], next: 'export' },
+  { label: 'Your network', zone: 'network', stages: ['Exported file'], doors: ['desktop'], next: 'upload' },
+  { label: 'Online', zone: 'online', stages: [], doors: ONLINE_IDS },
+]
+
 function FlowStack({
   doors,
   active,
+  hint,
+  rules,
   onSelect,
-  formats,
-}: {
-  doors: Door[]
-  active: DoorId
-  onSelect: (id: DoorId) => void
-  formats: number
-}) {
+  onEngage,
+}: MapProps) {
+  const byId = Object.fromEntries(doors.map((d) => [d.id, d])) as Record<DoorId, Door>
   return (
-    <div className="mx-auto max-w-sm lg:hidden">
-      <SourceCard formats={formats} />
-      <VerticalRail label="as exported" />
-      <HubCard />
-      <VerticalRail label="JSON" />
-      <div role="tablist" aria-label="Ways to reach Oxynet" className="grid gap-2.5">
-        {doors.map((d) => (
-          <DoorButton
-            key={d.id}
-            door={d}
-            active={d.id === active}
-            onSelect={() => onSelect(d.id)}
-            idPrefix="door-tab-m"
-          />
-        ))}
+    <div className="mx-auto max-w-sm md:max-w-lg xl:hidden">
+      <p className="mb-3 text-center text-xs text-ink-subtle">Strictest data rules at the top.</p>
+      {LAYERS.map((layer) => (
+        <Fragment key={layer.label}>
+          <div
+            className="rounded-2xl border p-3"
+            style={{ backgroundColor: zone(layer.zone, 0.06), borderColor: zone(layer.zone, 0.45) }}
+          >
+            <div className="px-1">
+              <ZoneLabel z={layer.zone} rule={rules[layer.zone]}>
+                {layer.label}
+              </ZoneLabel>
+            </div>
+            {layer.stages.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5 px-1">
+                {layer.stages.map((s) => (
+                  <span key={s} className="rounded-md border border-hairline bg-surface px-1.5 py-0.5 text-[11px] text-ink-body">
+                    {s}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div role="tablist" aria-label={`Oxynet in ${layer.label.toLowerCase()}`} className="mt-3 grid gap-2.5">
+              {layer.doors.map((id) => (
+                <DoorButton
+                  key={id}
+                  door={byId[id]}
+                  active={id === active}
+                  hint={id === hint}
+                  onSelect={() => onSelect(id)}
+                  onEngage={onEngage}
+                  idPrefix="door-tab-m"
+                />
+              ))}
+            </div>
+          </div>
+          {layer.next && <VerticalRail label={layer.next} />}
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+/** In place of a demo, for a door that has none: what it is, in a few rows. */
+function FactsCard({ door }: { door: Door }) {
+  return (
+    <div className="mx-auto w-full max-w-[34rem] glass rounded-2xl border border-hairline p-6">
+      <div className="mb-4 flex items-center gap-3">
+        <door.Icon className="w-6 h-6 text-accent" />
+        <span className="text-base font-semibold text-foreground">{door.product}</span>
+        {door.tag && <TagBadge tag={door.tag} />}
       </div>
+      <dl className="divide-y divide-hairline">
+        {door.facts?.map(([k, v]) => (
+          <div key={k} className="grid grid-cols-[9.5rem_1fr] gap-4 py-3">
+            <dt className="pt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">{k}</dt>
+            <dd className="text-sm leading-relaxed text-ink-body">{v}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   )
 }
@@ -435,18 +762,73 @@ const HASH_TO_DOOR: Record<string, DoorId> = {
   mcp: 'mcp',
   agents: 'mcp',
   'agent-demo': 'mcp',
+  desktop: 'desktop',
+  offline: 'desktop',
+  runner: 'runner',
+  redcap: 'runner',
+  live: 'live',
+  device: 'live',
+  embedded: 'live',
+}
+
+/** The order the invitation walks the doors in: the data's own. */
+const SWEEP: DoorId[] = ['live', 'runner', 'desktop', 'browser', 'api', 'mcp']
+const SWEEP_MS = 1100
+const SWEEP_ROUNDS = 2
+
+/**
+ * Until the visitor touches a door, a highlight walks along the closed doors,
+ * one at a time, while the map is on screen: twice round, then it rests. It is
+ * the section's one moment of motion that asks for something, and it stops for
+ * good at the first hover, focus or click, and never runs for a reader who
+ * asked for reduced motion.
+ */
+function useInvitation(target: RefObject<HTMLElement>, active: DoorId, engaged: boolean) {
+  const [hint, setHint] = useState<DoorId | null>(null)
+  useEffect(() => {
+    setHint(null)
+    const el = target.current
+    if (engaged || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const order = SWEEP.filter((id) => id !== active)
+    let step = 0
+    let timer: number | undefined
+    const stop = () => {
+      window.clearInterval(timer)
+      timer = undefined
+      setHint(null)
+    }
+    const start = () => {
+      if (timer !== undefined || step >= order.length * SWEEP_ROUNDS) return
+      timer = window.setInterval(() => {
+        if (step >= order.length * SWEEP_ROUNDS) return stop()
+        setHint(order[step % order.length])
+        step += 1
+      }, SWEEP_MS)
+    }
+    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), {
+      threshold: 0.35,
+    })
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      window.clearInterval(timer)
+    }
+  }, [target, active, engaged])
+  return hint
 }
 
 export function DoorsExplorer({
   scripts,
   formats,
   retentionHours,
+  links,
 }: {
-  scripts: Record<DoorId, DemoScript>
+  scripts: Partial<Record<DoorId, DemoScript>>
   formats: number
   retentionHours: number
+  links: DoorLinks
 }) {
-  const doors = makeDoors(formats, retentionHours)
+  const doors = makeDoors(formats, retentionHours, links)
   const [active, setActive] = useState<DoorId>('browser')
 
   useEffect(() => {
@@ -459,17 +841,53 @@ export function DoorsExplorer({
     return () => window.removeEventListener('hashchange', fromHash)
   }, [])
 
+  const mapRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [engaged, setEngaged] = useState(false)
+  const hint = useInvitation(mapRef, active, engaged)
+  const engage = () => setEngaged(true)
+
+  // On a narrow screen the panel sits under the whole stack, so a tap would
+  // seem to do nothing: bring the panel up when it is out of sight. Wide
+  // screens show the top of the panel under the map already.
+  const choose = (id: DoorId) => {
+    setActive(id)
+    setEngaged(true)
+    if (window.matchMedia('(min-width: 1280px)').matches) return
+    requestAnimationFrame(() => {
+      const top = panelRef.current?.getBoundingClientRect().top
+      if (top === undefined || top < window.innerHeight - 120) return
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      window.scrollTo({ top: window.scrollY + top - 88, behavior: reduce ? 'auto' : 'smooth' })
+    })
+  }
+
   const door = doors.find((d) => d.id === active)!
+  const script = scripts[door.id]
+  const rules: Record<Zone, string> = {
+    device: 'Nothing leaves the cart.',
+    ecosystem: 'Nothing leaves your systems.',
+    network: 'The file leaves your systems, not your network.',
+    online: `The file leaves your network. The parsed record is deleted after ${retentionHours} hours.`,
+  }
+  const mapProps = { doors, active, hint, rules, onSelect: choose, onEngage: engage }
 
   return (
     <>
-      <FlowMap doors={doors} active={active} onSelect={setActive} formats={formats} />
-      <FlowStack doors={doors} active={active} onSelect={setActive} formats={formats} />
+      <p className="mb-8 flex items-center justify-center gap-2 text-sm text-ink-body">
+        <IconPointer className="w-4 h-4 text-accent" />
+        Choose any Oxynet block to see what it does.
+      </p>
+      <div ref={mapRef}>
+        <FlowMap {...mapProps} />
+        <FlowStack {...mapProps} />
+      </div>
 
       <span id="agents" className="block scroll-mt-24" aria-hidden="true" />
       <span id="agent-demo" className="block scroll-mt-24" aria-hidden="true" />
 
       <div
+        ref={panelRef}
         id="door-panel"
         role="tabpanel"
         aria-labelledby={`door-tab-${door.id} door-tab-m-${door.id}`}
@@ -477,11 +895,9 @@ export function DoorsExplorer({
       >
         <div key={`copy-${door.id}`} className="animate-fade-in">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent mb-4">
-            {door.label} · {door.who.replace(/^For /, 'for ')}
+            {door.label} · {door.who}
           </p>
-          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.2]">
-            {door.headline}
-          </h3>
+          <h3 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.2]">{door.headline}</h3>
           <div className="mt-5 space-y-4">
             {door.body.map((p) => (
               <p key={p} className="text-ink-body text-base leading-relaxed">
@@ -504,9 +920,7 @@ export function DoorsExplorer({
           )}
 
           {door.extra && <div className="mt-6">{door.extra}</div>}
-          {door.note && (
-            <p className="mt-5 text-ink-faint text-xs leading-relaxed">{door.note}</p>
-          )}
+          {door.note && <p className="mt-5 text-ink-faint text-xs leading-relaxed">{door.note}</p>}
 
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             {door.ctas.map((cta) =>
@@ -538,12 +952,13 @@ export function DoorsExplorer({
         {/* Keyed by door, so switching starts the new demo from its first
             event instead of resuming another door's timeline. The prefixes
             matter: the copy beside it is keyed by door too, and siblings
-            sharing a key leave the previous door's copy on screen. */}
-        <DemoPlayerLazy
-          key={`demo-${door.id}`}
-          script={scripts[door.id]}
-          className="mx-auto w-full max-w-[34rem]"
-        />
+            sharing a key leave the previous door's copy on screen. A door
+            with no demo shows its facts instead. */}
+        {script ? (
+          <DemoPlayerLazy key={`demo-${door.id}`} script={script} className="mx-auto w-full max-w-[34rem]" />
+        ) : (
+          <FactsCard key={`facts-${door.id}`} door={door} />
+        )}
       </div>
     </>
   )

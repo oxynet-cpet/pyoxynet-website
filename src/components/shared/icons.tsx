@@ -71,6 +71,23 @@ export const IconBrowser = (p: IconProps) => (
   </Svg>
 )
 
+/** A monitor on a stand: Oxynet Desktop, on the customer's own computer. */
+export const IconDesktop = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="2.6" y="3.4" width="14.8" height="10" rx="1.6" />
+    <path d="M7.4 16.8h5.2M10 13.4v3.4" />
+  </Svg>
+)
+
+/** Two stacked units: a service on the institution's own network. */
+export const IconServer = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="3.4" width="14" height="5.4" rx="1.4" />
+    <rect x="3" y="11.2" width="14" height="5.4" rx="1.4" />
+    <path d="M6 6.1h.01M6 13.9h.01M9 6.1h5M9 13.9h5" />
+  </Svg>
+)
+
 /** Angle brackets: the package and anything called from code. */
 export const IconCode = (p: IconProps) => (
   <Svg {...p}>
@@ -92,5 +109,19 @@ export const IconAgent = (p: IconProps) => (
   <Svg {...p}>
     <path d="M4.2 4h11.6a1.6 1.6 0 0 1 1.6 1.6v6.6a1.6 1.6 0 0 1-1.6 1.6H9.4L6 16.4v-2.6H4.2a1.6 1.6 0 0 1-1.6-1.6V5.6A1.6 1.6 0 0 1 4.2 4Z" />
     <path d="M7 8.9h.01M10 8.9h.01M13 8.9h.01" />
+  </Svg>
+)
+
+/** A chevron: this opens. Turned a quarter down, it is open and shown below. */
+export const IconChevron = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 5.5 12.5 10 8 14.5" />
+  </Svg>
+)
+
+/** A pointer: something here can be chosen. */
+export const IconPointer = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M5 3.2 15.4 9l-4.6 1.3 2.7 5.6-1.9.9-2.7-5.6-3.9 3.1Z" />
   </Svg>
 )

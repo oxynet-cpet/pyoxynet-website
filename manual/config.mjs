@@ -15,7 +15,7 @@
 import { groupedPublications } from './publications.mjs'
 import { VENDOR_FORMATS } from './generated/registry.mjs'
 
-export const VERSION = '2.4.1'
+export const VERSION = '2.5'
 export const DATE = 'November 2026'
 
 export const ENGINE = {
@@ -72,6 +72,8 @@ export const OUTPUT = {
 }
 
 export const CHANGELOG = [
+  ['2.5', 'November 2026',
+    'Section 1.4 is now One engine, from the cart to the cloud: Oxynet at every layer of the CPET pipeline, with Oxynet Runner on the device and inside the customer\u2019s own systems (stated as custom work), Oxynet Desktop on the exported file inside the network, and the browser, REST and MCP online. Option B names Runner the same way. The cover line is now Physiological intelligence, wherever you need it, as on the website. No recorded API response changed.'],
   ['2.4.1', 'November 2026',
     'The references now carry the published title of each paper, looked up from its DOI or PubMed record; the list had shortened labels, which this page printed as titles. No other change.'],
   ['2.4', 'November 2026',

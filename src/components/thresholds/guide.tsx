@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { Footer } from '@/components/layout/footer'
 import { Section, Prose, Callout, Card, Facts } from '@/components/developers/doc'
-import { LINKS } from '@/content/developers/meta'
+import { LINKS, MAILTO } from '@/content/developers/meta'
 
 /**
  * The frame and the shared sections of the threshold guides
@@ -47,10 +47,10 @@ export function GuidePage({
   )
 }
 
-/** The three doors, worded for someone with a file in hand. */
+/** The ways in, worded for someone with a file in hand. */
 export function RunIt({ fileNoun = 'the export' }: { fileNoun?: string }) {
   return (
-    <Section id="run" title="Three ways to run it">
+    <Section id="run" title="Ways to run it">
       <div className="grid gap-4">
         <Card accent>
           <h3 className="text-sm font-semibold text-ink-strong mb-2">In an AI assistant</h3>
@@ -85,6 +85,16 @@ export function RunIt({ fileNoun = 'the export' }: { fileNoun?: string }) {
               Upload the file to the REST API and ask for the <code>vt</code> analysis; the answer is
               JSON. The <Link href="/developers/quickstart">quick start</Link> has the calls in curl
               and Python. A free key covers research and testing.
+            </p>
+          </Prose>
+        </Card>
+        <Card>
+          <h3 className="text-sm font-semibold text-ink-strong mb-2">Offline, on your own computer</h3>
+          <Prose className="text-sm">
+            <p>
+              If {fileNoun} cannot leave the building, Oxynet Desktop reads it on your own computer
+              and makes no network connection: thresholds, substrate use and oscillation (beta). It is
+              in preview, with one licence per computer: <a href={MAILTO.desktop}>ask for one</a>.
             </p>
           </Prose>
         </Card>

@@ -16,8 +16,8 @@ export function cover() {
     <p style="font-family:${MONO};font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:${GREEN};margin:0 0 34px">A computational layer for CPET</p>
     <div style="margin:0 0 6px">${mark({ width: 150 })}</div>
     <div style="margin:0 0 22px">${gradientText('Oxynet', { size: 96, id: 'wordmark' })}</div>
-    <p style="font-size:22px;font-weight:600;color:${D.strong};margin:0 0 14px;letter-spacing:-.01em">Physiological intelligence for exercise testing.</p>
-    <p style="font-size:15.5px;line-height:1.6;color:${D.body};max-width:452px;margin:0">Structured physiological measurement from cardiopulmonary exercise test signals, consistent across protocols, populations and devices, over one API that people, clinical software and AI agents all call.</p>
+    <p style="font-size:22px;font-weight:600;color:${D.strong};margin:0 0 14px;letter-spacing:-.01em">Physiological intelligence, wherever you need it.</p>
+    <p style="font-size:15.5px;line-height:1.6;color:${D.body};max-width:452px;margin:0">Structured physiological measurement from cardiopulmonary exercise test signals, consistent across protocols, populations and devices: online for people, clinical software and AI agents, offline on your own computer, and inside your own systems as custom work.</p>
     <div style="width:56px;height:2px;background:${GREEN};margin:38px 0 22px"></div>
     <p style="font-family:${MONO};font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:${D.strong};margin:0">The Manual</p>
     <p style="font-family:${MONO};font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:${D.subtle};margin:10px 0 0">Version ${VERSION} ${SEP} ${DATE}</p>

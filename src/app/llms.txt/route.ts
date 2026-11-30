@@ -36,7 +36,7 @@ const evidence = PUBLICATIONS.filter(isPeerReviewed)
 
 // The guides for a person holding a CPET file, from the same list as their pages.
 const guides = [
-  `- [VT1 and VT2 from a CPET file](${SITE}/ventilatory-thresholds): the three ways to run it, what comes back, who decides the threshold, common questions.`,
+  `- [VT1 and VT2 from a CPET file](${SITE}/ventilatory-thresholds): the ways to run it, what comes back, who decides the threshold, common questions.`,
   ...VENDOR_GUIDES.map((g) => `- [${g.title}](${SITE}${guideHref(g)}): which ${g.vendor} exports are read and what the parser handles in them.`),
 ].join('\n')
 
@@ -48,7 +48,7 @@ const BODY = `# Oxynet
 > oxidation, FATMAX), exercise oscillatory ventilation and derived CPET quantities as
 > structured, versioned JSON. Research software, not a diagnostic device.
 
-Oxynet is reached three ways: a REST API, a remote MCP server for AI assistants, and
+Online, Oxynet is reached three ways: a REST API, a remote MCP server for AI assistants, and
 the web app at ${LINKS.app}. All three use the same file parsers.
 
 Results carry no numeric confidence, because nothing is calibrated against clinical
@@ -87,6 +87,8 @@ ${docs}
 ## Peer-reviewed publications
 
 ${evidence}
+
+The evidence in full (how the models were checked, what is mature and what is beta, the papers, the open models): [Research](${SITE}/research).
 
 ## Optional
 

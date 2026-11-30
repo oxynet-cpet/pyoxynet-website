@@ -52,9 +52,10 @@ in the file this table names.
 
 | Before touching | Read |
 |---|---|
+| the landing page's sections, their order, headings and actions; the menu; a new section; `/research` | `docs/claude/landing.md` |
 | `manual/` (the PDF manual, its figures and API numbers) | `docs/claude/manual.md` |
 | `agreement/` (the data transfer agreement template) | `docs/claude/agreement.md` |
-| the three doors section and its demos (`src/content/demos/`, `src/components/demo/`, `doors-section.tsx`), sharing a result | `docs/claude/demos.md` |
+| the data-rules section (the ways-in map) and its demos (`src/content/demos/`, `src/components/demo/`, `doors-section.tsx`), sharing a result | `docs/claude/demos.md` |
 | `/developers` (the developer and partner hub) | `docs/claude/developer-hub.md` |
 | `/ventilatory-thresholds` (the threshold guides) | `docs/claude/threshold-guides.md` |
 | the directory structure, design tokens, the key architecture decisions | `docs/claude/architecture.md` |
@@ -64,22 +65,25 @@ in the file this table names.
 
 The narrative is **measurement, not classification**. Oxynet is sold as a computational
 layer that extracts physiological structure from CPET signals; VT1/VT2 is the entry
-product, not the ceiling. Six rules that have been decided:
+product, not the ceiling. Seven rules that have been decided:
 
 1. **Do not sell the AI.** Deep learning, Keras, TensorFlow and TFLite are the mechanism.
    A hospital or a device manufacturer is buying a new capability to interpret CPET, not
    a model architecture. Keep the stack talk in the package section, where researchers
    are the audience.
 2. **The app is the destination.** Every product CTA points at `app.oxynet.net`.
-   Exercise Thresholds remains credited in the footer acknowledgments and nowhere else.
+   Exercise Thresholds is credited in the footer acknowledgments, and since 2026-11-30 it
+   is shown as an integration in use (`integration-example.tsx`, linking to
+   exercisethresholds.com/oxynet). The founder's instruction: report it as an integration
+   and say nothing else about it.
 3. **No em dashes in anything a user or an agent reads.** Not in the site copy, not in
    the app UI, not in the served text documents. Use a full stop, a comma, a colon or
    parentheses. The one exception is the bare dash used as an empty-cell placeholder in a
    data table, which is a symbol rather than punctuation. This is a standing house-style
    rule and applies to the sister repo too.
-4. **Keep the copy punchy.** "A computational layer for CPET", "Physiological intelligence
-   for exercise testing", "One engine, three doors" and similar lines are wanted. Plainer
-   is not automatically better here. Cut a line when it claims something untrue, not
+4. **Keep the copy punchy.** "A computational layer for CPET", "Physiological intelligence,
+   wherever you need it" and similar lines are wanted. "Intelligence" keeps "physiological"
+   in front of it, so it never reads as AI. Plainer is not automatically better here. Cut a line when it claims something untrue, not
    because it has energy.
 5. **The model must not improvise physiology.** An LLM asked to read a CPET will
    estimate a threshold from the trace, and it will sound right. The reason the MCP
@@ -90,6 +94,12 @@ product, not the ceiling. Six rules that have been decided:
    percentage confidence appears anywhere. Oscillation analysis is beta, developed on a
    single heart-failure cohort, with transportability untested. Say so wherever it is
    mentioned rather than in one buried footnote.
+7. **A heading is the visitor's need, in their own voice** (founder, 2026-11-30: "people
+   do not care about our problems, they care about theirs"). "What if I'm not allowed to
+   share my data outside my network?", not a description of Oxynet, however kind.
+   Thresholds are one outcome among several and never the lead. No list of everyone it
+   suits, one main action per section. The landing page built on this:
+   `docs/claude/landing.md`.
 
 
 ## Tech Stack

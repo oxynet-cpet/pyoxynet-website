@@ -4,8 +4,6 @@ import { motion } from 'framer-motion'
 import { Vortex } from '@/components/ui/vortex'
 import { Button } from '@/components/ui/button'
 import { GradientText } from '@/components/shared/gradient-text'
-import { PEER_REVIEWED_COUNT } from '@/content/publications'
-import { VENDOR_FORMATS } from '@/content/facts'
 
 export function HeroSection() {
   return (
@@ -74,7 +72,7 @@ export function HeroSection() {
           transition={{ delay: 0.5, duration: 0.6 }}
           className="text-xl sm:text-2xl font-semibold text-ink-strong mb-4 leading-tight"
         >
-          Physiological intelligence for exercise testing.
+          Physiological intelligence, wherever you need it.
         </motion.p>
 
         <motion.p
@@ -84,8 +82,9 @@ export function HeroSection() {
           className="text-base sm:text-lg text-ink-strong mb-10 max-w-2xl mx-auto leading-relaxed"
         >
           Oxynet extracts physiological structure from cardiopulmonary exercise test signals and
-          returns it as structured measurements: consistent across protocols, populations and
-          devices, and available to people, clinical software and AI agents through the same API.
+          returns it as structured measurements, consistent across protocols, populations and
+          devices: online for people, clinical software and AI agents, offline on your own computer,
+          and inside your own systems as custom work.
         </motion.p>
 
         <motion.div
@@ -95,46 +94,24 @@ export function HeroSection() {
           className="flex gap-4 justify-center flex-wrap"
         >
           <Button size="lg" asChild>
-            <a href="https://app.oxynet.net">Open the Oxynet app →</a>
-          </Button>
-          {/* The second door used to be the API docs, which is the right
-              page for one visitor in three. The doors section serves all
-              three, and carries the docs link for the one. */}
-          <Button size="lg" variant="outline" asChild>
-            <a href="#doors">Browser, API or MCP ↓</a>
+            <a href="https://app.oxynet.net">Try the browser app →</a>
           </Button>
         </motion.div>
 
-        {/* Stats row */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.05, duration: 0.8 }}
-          className="mt-20 flex flex-wrap justify-center gap-x-10 gap-y-4"
-        >
-          {[
-            { value: String(VENDOR_FORMATS), label: 'Metabolimeter formats read' },
-            { value: 'Browser, API, MCP', label: 'Ways in' },
-            { value: String(PEER_REVIEWED_COUNT()), label: 'Peer-reviewed papers' },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-xl font-bold text-ink-strong">{stat.value}</div>
-              <div className="text-xs text-ink-subtle uppercase tracking-wider mt-0.5">{stat.label}</div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Scroll cue. In the flow under the stats rather than pinned to the
-            bottom of the viewport: pinned, it sat on top of the stats row on
-            any screen shorter than about 1000px. */}
-        <motion.div
-          aria-hidden="true"
+        {/* One button, and the scroll cue is the way to everything else
+            (founder, 2026-11-30). The stats row that sat here (formats read,
+            where it goes in, papers) added nothing a visitor needed and went
+            with the second button. The cue is a real link now, to the first
+            need below, and keeps its own name for screen readers. */}
+        <motion.a
+          href="#what-it-adds"
+          aria-label="Scroll to what Oxynet adds"
           animate={{ y: [0, 8, 0] }}
           transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-          className="mt-12 pb-10 text-ink-faint text-sm"
+          className="mt-16 mb-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-lg text-ink-subtle transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
         >
-          ↓
-        </motion.div>
+          <span aria-hidden="true">↓</span>
+        </motion.a>
       </div>
     </section>
   )

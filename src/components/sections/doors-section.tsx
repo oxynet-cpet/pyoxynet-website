@@ -1,25 +1,28 @@
 import { SectionWrapper } from '@/components/shared/section-wrapper'
-import { GradientText } from '@/components/shared/gradient-text'
-import { IconApi, IconCode } from '@/components/shared/icons'
+import { IntegrationExample } from '@/components/shared/integration-example'
 import { apiDemo, browserDemo, mcpDemo } from '@/content/demos'
 import { RETENTION_HOURS, VENDOR_FORMATS } from '@/content/facts'
+import { MAILTO } from '@/content/developers/meta'
 import { DoorsExplorer } from './doors-explorer'
 
 /**
- * One engine, three doors: the browser, the REST API, the MCP server.
+ * The need: data that cannot leave (`docs/claude/landing.md`, section 3). The
+ * heading is the founder's own wording (2026-11-30).
  *
- * This one section replaced five (developers, the agent demo, who it is for,
- * how it works, deployment), each of which described the same three ways in
- * with a different set of three. The map is the selector and the panel under
- * it carries the door's copy and its demo.
+ * The answer comes first, then the map, which is ordered by how strict the
+ * data rules are: on the device and inside the customer's ecosystem (vendor
+ * software, a data system such as REDCap), Oxynet Runner, custom work; on the
+ * exported file inside their network, Oxynet Desktop; online, the browser, the
+ * REST API and the MCP server. Each frame states what its data rule means.
+ *
+ * This section replaced five older ones (developers, the agent demo, who it is
+ * for, how it works, deployment), whose anchors land here. It no longer lists
+ * who it is for, and the integration story and the pyoxynet pointer moved out
+ * (to /integration and to the trust section).
  *
  * A server component on purpose: the three demo scripts are handed to the
  * client as props, so they travel in the RSC payload rather than in the
- * landing page's JavaScript, the same way the MCP demo always did.
- *
- * The Python package is deliberately not a fourth door. It runs the open
- * research models locally, not the engine, so it is pointed at from here and
- * lives in its own section further down.
+ * landing page's JavaScript.
  */
 export function DoorsSection() {
   return (
@@ -31,18 +34,14 @@ export function DoorsSection() {
 
       <div className="section-container">
         <SectionWrapper>
-          <div className="text-center mb-14">
-            <p className="text-accent text-xs font-mono uppercase tracking-[0.2em] mb-4">
-              Three ways in
-            </p>
-            <h2 className="text-4xl sm:text-5xl font-bold mb-5">
-              One engine, <GradientText>three doors</GradientText>
+          <div className="mx-auto mb-12 max-w-3xl text-center">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-balance mb-5">
+              What if I&apos;m not allowed to share my data outside my network?
             </h2>
-            <p className="text-ink-body max-w-2xl mx-auto text-lg leading-relaxed">
-              Start in the browser. Call the API when it should happen automatically. Connect an
-              assistant over MCP when the question arrives in a conversation. Behind every door
-              the same method answers, the one with the best measured record on that kind of test,
-              and one key covers the API and MCP.
+            <p className="text-ink-body text-lg leading-relaxed">
+              Then it doesn&apos;t leave. Oxynet Desktop reads your exported files on a computer
+              inside your network, and Oxynet Runner, built with you, works inside your own systems
+              or on the device. Online is there when your rules allow it.
             </p>
           </div>
         </SectionWrapper>
@@ -52,44 +51,13 @@ export function DoorsSection() {
             scripts={{ browser: browserDemo, api: apiDemo, mcp: mcpDemo }}
             formats={VENDOR_FORMATS}
             retentionHours={RETENTION_HOURS}
+            links={{ desktop: MAILTO.desktop, runner: MAILTO.runner, partnership: MAILTO.partnership }}
           />
         </SectionWrapper>
 
+        {/* Where Oxynet already runs, outside our own doors (founder, 2026-11-30). */}
         <SectionWrapper delay={0.15}>
-          <div className="mt-20 grid md:grid-cols-2 gap-5">
-            <div className="glass rounded-2xl p-7 border border-accent/12">
-              <h3 className="text-lg font-semibold text-foreground mb-3">
-                The test happens. The interpretation follows.
-              </h3>
-              <p className="text-ink-body text-sm leading-relaxed">
-                A testing service that runs thousands of CPETs a year can have its system post
-                every export to the API as each test completes: no file moved by hand, and no
-                decision to make per test.
-              </p>
-            </div>
-            <div className="glass rounded-2xl p-7 border border-hairline">
-              <div className="flex items-center gap-3 mb-3">
-                <IconApi className="w-5 h-5 text-accent flex-shrink-0" />
-                <h3 className="text-lg font-semibold text-foreground">
-                  Designed to integrate, not replace
-                </h3>
-              </div>
-              <p className="text-ink-body text-sm leading-relaxed">
-                Oxynet runs on top of existing CPET systems. It reads CPET time-series and returns
-                structured outputs over the API, or offline on one computer with Oxynet Desktop (in
-                preview), without changes to your data capture hardware, clinical workflow, or
-                reporting interface.
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-8 flex items-center justify-center gap-2 text-sm text-ink-subtle">
-            <IconCode className="w-4 h-4 text-ink-faint" />
-            Rather run the open research models on your own machine?{' '}
-            <a href="#package" className="text-accent hover:underline underline-offset-2">
-              The pyoxynet package →
-            </a>
-          </p>
+          <IntegrationExample className="mt-20" />
         </SectionWrapper>
       </div>
     </section>
