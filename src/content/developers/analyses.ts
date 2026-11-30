@@ -124,6 +124,5 @@ export const INTERFACES: { name: string; status: Maturity | 'arrangement'; note:
   { name: 'Web application', status: 'available', note: 'app.oxynet.net, for results without building anything.' },
   { name: 'Python package (pyoxynet)', status: 'available', note: 'Open source, local research inference. Not a client for the API.' },
   { name: 'Oxynet Desktop', status: 'available', note: 'Offline on one computer, one licence per computer. Preview; licences on request.' },
-  { name: 'Oxynet Runner', status: 'arrangement', note: 'Custom: the engine inside your vendor software or data system, such as REDCap, or live on the device.' },
-  { name: 'Local server and embedded deployment', status: 'arrangement', note: 'Scoped per partner. Not a self-service product.' },
+  { name: 'Oxynet Runner', status: 'arrangement', note: 'The engine on your own infrastructure: inside your vendor software or data system, such as REDCap, or embedded on the device. Scoped per partner, not a self-service product.' },
 ]

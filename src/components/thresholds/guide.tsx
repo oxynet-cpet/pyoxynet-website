@@ -93,7 +93,8 @@ export function RunIt({ fileNoun = 'the export' }: { fileNoun?: string }) {
           <Prose className="text-sm">
             <p>
               If {fileNoun} cannot leave the building, Oxynet Desktop reads it on your own computer
-              and makes no network connection: thresholds, substrate use and oscillation (beta). It is
+              and makes no network connection: thresholds, substrate use and oscillation (beta: developed
+              on one heart-failure cohort, transportability untested). It is
               in preview, with one licence per computer: <a href={MAILTO.desktop}>ask for one</a>.
             </p>
           </Prose>

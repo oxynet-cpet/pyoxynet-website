@@ -40,13 +40,17 @@ what the visitor came for.
    holds that oscillation analysis carries its beta status, its single heart-failure cohort
    and its untested transportability wherever it is named.
 7. **No list of everyone it is for.** Who it suits shows in the needs; it is not claimed.
+   Each block on the map may still say who it fits ("For clinicians, labs and students"):
+   that routes one visitor to one block, it is not a list of every audience.
 8. **Every old anchor still lands** somewhere sensible.
 
 ## The page, top to bottom
 
 ### 1. What is it? The hero
 
-The words are unchanged (founder, 2026-11-30). One button, "Try the browser app"; the
+The words are the ones set on 2026-11-29: "Physiological intelligence, wherever you need
+it.", and a paragraph ending "online for people, clinical software and AI agents, offline
+on your own computer, and inside your own systems as custom work." One button, "Try the browser app"; the
 second button and the stats row (formats read, where it goes in, papers) are gone, because
 they added nothing a visitor needed. The scroll cue under the button is a real link to
 section 2 and is the way to everything else.

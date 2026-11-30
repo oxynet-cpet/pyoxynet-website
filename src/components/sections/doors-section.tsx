@@ -3,6 +3,7 @@ import { IntegrationExample } from '@/components/shared/integration-example'
 import { apiDemo, browserDemo, mcpDemo } from '@/content/demos'
 import { RETENTION_HOURS, VENDOR_FORMATS } from '@/content/facts'
 import { MAILTO } from '@/content/developers/meta'
+import { DOOR_HASHES } from './door-hashes'
 import { DoorsExplorer } from './doors-explorer'
 
 /**
@@ -31,6 +32,12 @@ export function DoorsSection() {
       <span id="how-it-works" aria-hidden="true" />
       <span id="deployment" aria-hidden="true" />
       <span id="audience" aria-hidden="true" />
+      {/* Every hash the explorer turns into a door (HASH_TO_DOOR) also needs an
+          element to scroll to, or a link such as /#desktop selects the door and
+          leaves the visitor on the hero. */}
+      {DOOR_HASHES.map((h) => (
+        <span key={h} id={h} aria-hidden="true" />
+      ))}
 
       <div className="section-container">
         <SectionWrapper>

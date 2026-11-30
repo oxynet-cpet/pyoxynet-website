@@ -15,7 +15,9 @@ import {
 } from '@/components/shared/icons'
 import type { DemoScript } from '@/content/demos/types'
 
-export type DoorId = 'live' | 'runner' | 'desktop' | 'browser' | 'api' | 'mcp'
+import { HASH_TO_DOOR, type DoorId } from './door-hashes'
+
+export type { DoorId }
 
 const APP_URL = 'https://app.oxynet.net'
 
@@ -160,7 +162,7 @@ function makeDoors(formats: number, retentionHours: number, links: DoorLinks): D
       ),
       body: [
         'Once a test is exported, Oxynet Desktop reads the file on a computer inside your network: the ventilatory thresholds, substrate use and FATMAX, and the oscillation analysis, for one file or a whole folder into one table. It makes no network connection, at install or ever.',
-        'It is for everyone: one licence per computer, issued by hand while the application is in preview, and an MSI installer for the IT department; we go through the installation with them. Desktop and Runner share one engine, so a lab can start on its exported files and add Oxynet Runner inside its own systems later.',
+        'It is for everyone: one licence per computer, issued by hand while the application is in preview, installed by the person who will use it. If your IT department installs software for you, ask us: there is an installer made for them. Desktop and Runner share one engine, so a lab can start on its exported files and add Oxynet Runner inside its own systems later.',
       ],
       steps: [
         'Install it on Windows 10 or 11, or on a Mac with Apple Silicon.',
@@ -174,7 +176,7 @@ function makeDoors(formats: number, retentionHours: number, links: DoorLinks): D
         ['Reads', 'Exported files, one at a time or a whole folder'],
         ['Network', 'None. Nothing leaves the computer through it'],
         ['Licence', 'One per computer, issued by hand'],
-        ['For IT', 'An MSI installer that installs for every user of the computer'],
+        ['For IT', 'An MSI installer, on request'],
       ],
       ctas: [{ label: 'Ask for a licence', href: links.desktop, primary: true }],
     },
@@ -492,9 +494,8 @@ function DoorButton({
   return (
     <button
       type="button"
-      role="tab"
       id={`${idPrefix}-${door.id}`}
-      aria-selected={active}
+      aria-pressed={active}
       aria-controls="door-panel"
       onClick={onSelect}
       onPointerEnter={onEngage}
@@ -619,7 +620,7 @@ function FlowMap({
         <Pill x={(right(stage('system')) + left(stage('file'))) / 2}>export</Pill>
         <Pill x={(right(stage('file')) + FORK - R) / 2}>upload</Pill>
 
-        <div role="tablist" aria-label="Where Oxynet goes in">
+        <div role="group" aria-label="Where Oxynet goes in">
           {BELOW_IDS.map((id) => (
             <div
               key={id}
@@ -713,7 +714,7 @@ function FlowStack({
                 ))}
               </div>
             )}
-            <div role="tablist" aria-label={`Oxynet in ${layer.label.toLowerCase()}`} className="mt-3 grid gap-2.5">
+            <div role="group" aria-label={`Oxynet in ${layer.label.toLowerCase()}`} className="mt-3 grid gap-2.5">
               {layer.doors.map((id) => (
                 <DoorButton
                   key={id}
@@ -755,21 +756,6 @@ function FactsCard({ door }: { door: Door }) {
   )
 }
 
-// Old links into the sections this one replaced still land on the right door.
-const HASH_TO_DOOR: Record<string, DoorId> = {
-  browser: 'browser',
-  api: 'api',
-  mcp: 'mcp',
-  agents: 'mcp',
-  'agent-demo': 'mcp',
-  desktop: 'desktop',
-  offline: 'desktop',
-  runner: 'runner',
-  redcap: 'runner',
-  live: 'live',
-  device: 'live',
-  embedded: 'live',
-}
 
 /** The order the invitation walks the doors in: the data's own. */
 const SWEEP: DoorId[] = ['live', 'runner', 'desktop', 'browser', 'api', 'mcp']
@@ -816,6 +802,7 @@ function useInvitation(target: RefObject<HTMLElement>, active: DoorId, engaged: 
   }, [target, active, engaged])
   return hint
 }
+
 
 export function DoorsExplorer({
   scripts,
@@ -889,13 +876,13 @@ export function DoorsExplorer({
       <div
         ref={panelRef}
         id="door-panel"
-        role="tabpanel"
-        aria-labelledby={`door-tab-${door.id} door-tab-m-${door.id}`}
+        role="region"
+        aria-label={door.label}
         className="mt-14 grid gap-10 lg:mt-16 lg:grid-cols-[1fr_34rem] lg:items-start lg:gap-16"
       >
         <div key={`copy-${door.id}`} className="animate-fade-in">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent mb-4">
-            {door.label} · {door.who}
+            {door.label} · {door.who.replace(/^For /, 'for ')}
           </p>
           <h3 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.2]">{door.headline}</h3>
           <div className="mt-5 space-y-4">

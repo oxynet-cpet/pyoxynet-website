@@ -139,7 +139,7 @@ export default function PartnersPage() {
           <Card>
             <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Embedded</h3><ArrangementBadge /></div>
             <p className="text-sm text-ink-body leading-relaxed mb-2">Interpretation inside the product, during the test rather than after it.</p>
-            <p className="text-xs text-ink-subtle leading-relaxed">The tightest coupling and the longest conversation about versioning and support. A joint scoping exercise, not a shipping product.</p>
+            <p className="text-xs text-ink-subtle leading-relaxed">This is Oxynet Runner on the device: the tightest coupling and the longest conversation about versioning and support. A joint scoping exercise, not a shipping product.</p>
           </Card>
         </div>
         <Prose className="mt-5">
