@@ -15,7 +15,7 @@
 import { groupedPublications } from './publications.mjs'
 import { VENDOR_FORMATS } from './generated/registry.mjs'
 
-export const VERSION = '2.5'
+export const VERSION = '2.6'
 export const DATE = 'November 2026'
 
 export const ENGINE = {
@@ -72,6 +72,8 @@ export const OUTPUT = {
 }
 
 export const CHANGELOG = [
+  ['2.6', 'November 2026',
+    'The oscillation map on page 17 is redrawn as the application draws it since core v91: the breathing layer in red on one fixed strength scale (1 to 50 times this recording\u2019s background, 3 marked), computed the way the engine computes it, so its peak inside the box equals the clarity the API returned (6.65), which the build now checks. The box is white and dotted because the rhythm is outside the graded band, the band is drawn at 25 to 140 s, the band Oxynet grades, instead of the published 40 to 140 s, and the edges of the record are hatched. Page 18 says Oxynet grades from twenty-five seconds. No recorded API response changed.'],
   ['2.5', 'November 2026',
     'Section 1.4 is now One engine, from the cart to the cloud: Oxynet at every layer of the CPET pipeline, with Oxynet Runner on the device and inside the customer\u2019s own systems (stated as custom work), Oxynet Desktop on the exported file inside the network, and the browser, REST and MCP online. Option B names Runner the same way. The cover line is now Physiological intelligence, wherever you need it, as on the website. No recorded API response changed.'],
   ['2.4.1', 'November 2026',

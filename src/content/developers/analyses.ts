@@ -90,7 +90,7 @@ export const CAPABILITIES: Capability[] = [
     status: 'research',
     what: 'A continuous wavelet detector for oscillatory breathing, its grade and burden, and the loop gain of the chemoreflex behind it.',
     inputs: 'V̇E and PetCO₂ (at least 80 % coverage) over at least 128 s. Breathing frequency separates rate from volume drive.',
-    output: 'Grade and burden, events with period and amplitude, CO₂ coupling, the loop-gain margin, gas quality.',
+    output: 'Grade and burden, and three plain answers beside them: whether breathing oscillates, whether CO₂ confirms it, and what the loop allows (a delay range when CO₂ oscillates with an atypical timing). Events with period and amplitude, CO₂ coupling, the loop-gain margin, gas quality.',
     evidence: 'Developed on a single heart-failure cohort of 44 patients.',
     limits: 'Beta. Transportability to any other population is untested. Treat every output as a research finding.',
     call: 'POST /v1/cpet/{id}/analyze  {"analyses": ["eov"]}',
