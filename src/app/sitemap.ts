@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/ventilatory-thresholds',
     ...VENDOR_GUIDES.map(guideHref),
+    '/research',
     '/integration',
     '/demo',
     ...DEV_PAGES.map((p) => p.href),

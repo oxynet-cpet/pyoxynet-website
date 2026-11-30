@@ -6,6 +6,7 @@ import { GlassCard } from '@/components/shared/glass-card'
 import { GradientText } from '@/components/shared/gradient-text'
 import { Button } from '@/components/ui/button'
 import { VENDOR_FORMATS } from '@/content/facts'
+import { IntegrationExample } from '@/components/shared/integration-example'
 
 export const metadata: Metadata = {
   title: 'Integration | Oxynet',
@@ -448,7 +449,8 @@ function DataFlowSection() {
           <div className="glass rounded-2xl p-6 max-w-3xl mx-auto border border-hairline text-center">
             <p className="text-ink-subtle text-sm leading-relaxed">
               A pipeline calls Oxynet over REST, and an AI assistant reaches the same engine over
-              MCP. The{' '}
+              MCP. Where exports cannot leave the network, Oxynet Desktop runs offline today, and
+              Oxynet Runner, custom work built with you, is meant to do this job inside it. The{' '}
               <a
                 href="https://app.oxynet.net/docs"
                 target="_blank"
@@ -508,6 +510,7 @@ function PartnersSection() {
         </SectionWrapper>
 
         <SectionWrapper delay={0.15}>
+          <IntegrationExample className="mb-8 max-w-3xl" />
           <div className="glass rounded-2xl p-8 sm:p-10 border border-accent/12 max-w-3xl mx-auto">
             <div className="grid sm:grid-cols-2 gap-5 mb-8">
               {contexts.map((item) => (

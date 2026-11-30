@@ -21,6 +21,33 @@ const STEPS = [
   { n: '08', title: 'Production deployment', body: 'Hosted, local or embedded.', self: false },
 ]
 
+/**
+ * How a model for one lab is built, moved here from the landing page
+ * (2026-11-30), which now keeps one paragraph and a link to this section.
+ * Every step is what core's training pipeline does today (`docs/pipeline.md`);
+ * a private model is reached only by the keys that name it (core v87). The
+ * gate for a lab model is run against that lab's own labelled tests, so this
+ * does not claim "a cohort it never saw".
+ */
+const LAB_MODEL = [
+  {
+    k: 'Share',
+    body: 'Labelled tests, under the data transfer agreement. It names every way the data may be used, and lets you withdraw it from future training.',
+  },
+  {
+    k: 'Fine-tune',
+    body: 'Training starts from the model pretrained on every contributing lab. Its encoder is kept, and the layers that place the thresholds are retrained on your recordings.',
+  },
+  {
+    k: 'Gate',
+    body: 'Evaluated against your experts’ labels on the same four criteria every model clears, bias and correlation on V̇O₂ and on time. It ships only if it passes.',
+  },
+  {
+    k: 'Serve',
+    body: 'A named model on the API and over MCP that only your key reaches: no other key can call it or see it. Name no model and it reads your files first.',
+  },
+]
+
 const ROUTES = [
   { title: 'Integrate', body: 'Call Oxynet from software you already ship. Your interface, your reporting, your customer relationship; our physiology, kept current.' },
   { title: 'Embed', body: 'Make it part of the product itself, on your infrastructure or on the device, for interpretation during the test rather than after it.' },
@@ -107,12 +134,12 @@ export default function PartnersPage() {
           <Card>
             <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Local engine</h3><ArrangementBadge /></div>
             <p className="text-sm text-ink-body leading-relaxed mb-2">Available now as Oxynet Desktop, in preview: the analyses run offline on one computer, one licence per computer. Recordings never leave the institution.</p>
-            <p className="text-xs text-ink-subtle leading-relaxed">A local server for your own software is scoped per partner: you own deployment and updates, and models have to be shipped to you.</p>
+            <p className="text-xs text-ink-subtle leading-relaxed">Oxynet Runner, the same engine inside your own systems such as REDCap, is custom work scoped per partner: you own deployment and updates, and models have to be shipped to you.</p>
           </Card>
           <Card>
             <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Embedded</h3><ArrangementBadge /></div>
             <p className="text-sm text-ink-body leading-relaxed mb-2">Interpretation inside the product, during the test rather than after it.</p>
-            <p className="text-xs text-ink-subtle leading-relaxed">The tightest coupling and the longest conversation about versioning and support. A joint scoping exercise, not a shipping product.</p>
+            <p className="text-xs text-ink-subtle leading-relaxed">This is Oxynet Runner on the device: the tightest coupling and the longest conversation about versioning and support. A joint scoping exercise, not a shipping product.</p>
           </Card>
         </div>
         <Prose className="mt-5">
@@ -121,6 +148,34 @@ export default function PartnersPage() {
             release and named in every result. A partnership can start on the hosted API and move
             inward knowing which model answers at each step. For a Desktop licence,{' '}
             <a href={MAILTO.desktop}>write with your name and lab</a>.
+          </p>
+        </Prose>
+      </Section>
+
+      <Section id="lab-model" title="A model fitted to your lab">
+        <Prose>
+          <p>
+            If your lab has tests its experts have marked, Oxynet fine-tunes its threshold models on
+            them, so the model you call follows your protocol, your population, your cart and the
+            way your experts read a recording.
+          </p>
+        </Prose>
+        <ol className="mt-5 grid sm:grid-cols-2 gap-3">
+          {LAB_MODEL.map((s, i) => (
+            <li key={s.k} className="glass rounded-xl border border-hairline p-4">
+              <p className="text-[11px] font-mono text-accent mb-1.5">0{i + 1}</p>
+              <p className="text-sm font-semibold text-ink-strong">{s.k}</p>
+              <p className="text-sm text-ink-body mt-1 leading-relaxed">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+        <Prose className="mt-5">
+          <p className="text-sm">
+            A model fitted to one lab is evidence about that lab. It says nothing yet about how it
+            transports to a second population, and it is reported that way. A model built for you,
+            or a joint development project, is agreed separately from the{' '}
+            <a href="/data-agreement" target="_blank" rel="noopener noreferrer">data agreement</a>,
+            which covers sharing the data.
           </p>
         </Prose>
       </Section>

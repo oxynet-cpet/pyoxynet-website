@@ -78,4 +78,8 @@ export const MAILTO = {
   partnership: mailto('Oxynet partnership enquiry'),
   local: mailto('Oxynet local or embedded deployment'),
   desktop: mailto('Oxynet Desktop licence', 'Name and lab:\nWindows or Mac:\n'),
+  runner: mailto(
+    'Oxynet Runner',
+    'Where CPET tests are stored today (REDCap, a database, a shared folder):\nCart and software:\nWhy the data cannot leave the network:\n'
+  ),
 } as const

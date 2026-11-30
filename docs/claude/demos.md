@@ -4,18 +4,36 @@ Moved verbatim from CLAUDE.md on 2026-11-23, which now keeps a briefing and poin
 
 ## The demos
 
-Three scripted demos, one per door: the browser (`browser-demo.ts`), the REST
-API (`api-demo.ts`) and the MCP server (`mcp-demo.ts`). On the landing page they
-live in the **three doors section** (`doors-section.tsx`, `#doors`): a flow map
-(export → engine → Browser / API / MCP) that is also the tab selector, and a
-panel under it with the chosen door's copy and its demo. The map is drawn in one
-1000 x 400 frame shared by the SVG viewBox and the percentage-positioned HTML
-nodes, in a box held at the same 5:2 ratio, so rails always meet their nodes;
-below `lg` it becomes a vertical stack. `doors-section.tsx` is a server component
+Three scripted demos, one per online door: the browser (`browser-demo.ts`), the
+REST API (`api-demo.ts`) and the MCP server (`mcp-demo.ts`). On the landing page
+they live in the **data-rules section** (`doors-section.tsx`, `#doors`, headed by the
+visitor's need "What if I'm not allowed to share my data outside my network?",
+founder 2026-11-30; the landing page's rules are in `landing.md`). The flow map follows the data's
+own path, because the exported file is one point downstream, not the start: the
+metabolic cart (inside "the device"), the vendor software and a data system such
+as REDCap (inside "your ecosystem"), the exported file (inside "your network"),
+and online. Oxynet hangs below each layer (Oxynet Runner, live on the device;
+Oxynet Runner in the ecosystem; Oxynet Desktop on the exported file) and Oxynet
+Browser, API and MCP sit in the online box, fed by the upload. Every Oxynet block
+says "Oxynet" by name; the customer's own stages do not. The four frames carry a
+faint tint each, from the `--zone-*` tokens in `globals.css` (both themes), and
+under its name what its data rule means for the visitor ("Nothing leaves your
+systems."); the map runs strictest first, and a line under it says so. Who each
+door is for is said on the door, never with a role picker or a list of
+audiences, and there is no engine bar (founder, 2026-11-29 and 11-30). The map is also the tab selector; the panel under it carries the
+chosen door's copy and its demo, or a facts card for a door with no demo. Runner
+is custom work, not a product: its doors have dotted rails with no traffic and a
+Custom badge, and must never be drawn as live. The doors must read as buttons (founder, 2026-11-29: visitors did not see that they open): a prompt line above the map, a chevron on each door that turns down on the open one, a hover lift, and until the first touch a highlight that walks the doors twice in the data's order, off under reduced motion. On a narrow screen a tap scrolls the panel into view. The map is drawn in one 1000 x 392
+frame shared by the SVG viewBox
+and the percentage-positioned HTML nodes, in a box held at the same ratio, so
+rails always meet their nodes; below `xl` it becomes a vertical stack, one card
+per layer (at `lg` the online doors were too narrow and overlapped). The mail links the offline doors use are passed in as props, because
+`content/developers/meta.ts` imports the manual's API data and must stay out of
+the client bundle. `doors-section.tsx` is a server component
 so the scripts travel as props, not in the client bundle. Old anchors still
 land: `#agents` and `#agent-demo` select the MCP door, `#how-it-works`,
-`#deployment` and `#audience` sit on the section, `#demo` is the slider inside
-`#about`, `#usage` the code tabs inside `#package`.
+`#deployment` and `#audience` sit on the section. The anchors of the landing
+sections folded on 2026-11-30 are listed in `landing.md`.
 
 The demos are built as a player plus a script rather than as animations:
 

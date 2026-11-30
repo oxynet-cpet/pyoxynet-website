@@ -99,7 +99,7 @@ export default function AnalysesPage() {
       <NextSteps
         links={[
           { href: '/developers/outputs', label: 'Outputs and provenance', note: 'What the envelopes look like.' },
-          { href: '/#publications', label: 'Publications', note: 'The peer-reviewed record.' },
+          { href: '/research#papers', label: 'Publications', note: 'The peer-reviewed record.' },
         ]}
       />
     </>

@@ -84,8 +84,9 @@ export default function DataHandlingPage() {
           <p>
             The hosted API sends recordings over HTTPS to app.oxynet.net. For environments where that
             is not acceptable, Oxynet Desktop runs the analyses offline on one computer (preview,
-            one licence per computer), and nothing leaves the computer through it. A local server
-            on the partner&apos;s infrastructure, or an embedded build, is scoped with each partner:
+            one licence per computer), and nothing leaves the computer through it. Oxynet Runner, the
+            same engine on your own infrastructure (inside your systems, such as REDCap, or embedded
+            on the device), is custom work scoped with each partner:
             see <Link href="/developers/partners#deployment">deployment options</Link> or{' '}
             <a href={MAILTO.local}>ask about it</a>.
           </p>

@@ -10,18 +10,18 @@ import { useEffect, useState } from 'react'
  * this is the second, quieter axis: it holds all of them and
  * never competes with "Open the app", which stays the only button in the bar.
  *
- * Deliberately absent below `xl`. On a narrow window there is no room beside the
- * content, and a rail that overlaps the text is worse than no rail.
+ * Deliberately absent below 1440px. The content is 1152px wide from `xl` up, so
+ * at 1280 the margin is 64px and the rail sat on the ways-in map (2026-11-30);
+ * a rail that overlaps the content is worse than no rail.
  */
+// The visitor's needs in two or three words, one per section
+// (`docs/claude/landing.md`).
 const SECTIONS = [
-  { id: 'about', label: 'About' },
-  { id: 'doors', label: 'Three ways in' },
-  { id: 'outputs', label: 'Outputs' },
-  { id: 'validation', label: 'Validation' },
-  { id: 'custom-models', label: 'Your own model' },
-  { id: 'package', label: 'Open source' },
-  { id: 'publications', label: 'Publications' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'what-it-adds', label: 'What it adds' },
+  { id: 'doors', label: 'Data rules' },
+  { id: 'trust', label: 'Can I trust it' },
+  { id: 'custom-models', label: "Your lab's way" },
+  { id: 'contact', label: 'Anything else' },
 ]
 
 export function SectionRail() {
@@ -64,7 +64,7 @@ export function SectionRail() {
   return (
     <nav
       aria-label="Sections"
-      className={`hidden xl:flex fixed left-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-px
+      className={`hidden min-[1440px]:flex fixed left-6 top-1/2 -translate-y-1/2 z-40 flex-col gap-px
                   transition-opacity duration-300 ${visible ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
     >
       <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-subtle mb-2 pl-3">

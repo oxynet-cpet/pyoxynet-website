@@ -38,7 +38,7 @@ const PATHS = [
     label: 'Desktop and local',
     href: '/developers/partners#deployment',
     who: 'Laboratories and partners whose recordings must not leave the institution.',
-    body: 'Oxynet Desktop runs the analyses offline on one computer, one licence per computer, in preview. A local server or an embedded build is scoped per partner.',
+    body: 'Oxynet Desktop runs the analyses offline on one computer, one licence per computer, in preview. Oxynet Runner, the same engine inside your own systems such as REDCap or on the device, is custom work built with you.',
     status: 'arrangement' as const,
   },
 ]
@@ -104,7 +104,7 @@ export default function DevelopersOverview() {
         </div>
       </Section>
 
-      <Section id="paths" title="Four ways in">
+      <Section id="paths" title="Ways in">
         <div className="grid sm:grid-cols-2 gap-4">
           {PATHS.map((p) => (
             <Link key={p.label} href={p.href} className="glass rounded-xl border border-hairline p-5 hover:border-accent/40 transition-colors group block">

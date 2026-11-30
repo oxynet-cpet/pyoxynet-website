@@ -36,18 +36,15 @@ src/
       footer.tsx        # Disclaimer, acknowledgments, links
     sections/
       hero-section.tsx        # Full-viewport hero, duck mark + CTAs ('use client')
-      about-section.tsx       # Problem / solution pair, then the slider
-      compare-demo.tsx        # Before/after compare slider + domain legend (#demo)
-      doors-section.tsx       # One engine, three doors: Browser / API / MCP (#doors)
-      doors-explorer.tsx      # The flow map, the tab state, the door panel + demo
-      outputs-section.tsx     # Output families incl. oscillation + signal integrity
-      validation-section.tsx  # Evidence, with the beta caveat
-      custom-models-section.tsx # Fine-tuned models for labs, clinics, universities
-      package-section.tsx     # async: pyoxynet package + Shiki code tabs (#usage)
-      usage-tabs.tsx          # Radix Tabs client component
-      publications-section.tsx # Publication cards
-      contact-section.tsx     # Three contact intents with mailto links
-      measurement-section.tsx # NOT MOUNTED: "From classification to measurement"
+      # One section per visitor need, in this order (docs/claude/landing.md):
+      what-it-adds-section.tsx  # "I already run CPETs. What would Oxynet add?" (#what-it-adds)
+      compare-demo.tsx          # Before/after slider, the domains in colour (#demo)
+      doors-section.tsx         # "What if I'm not allowed to share my data...?" (#doors)
+      doors-explorer.tsx        # The flow map, the tab state, the door panel + demo
+      trust-section.tsx         # "How do I know I can trust what it tells me?" (#trust)
+      custom-models-section.tsx # "My lab reads tests its own way..." (#custom-models)
+      contact-section.tsx       # "Need something this page doesn't cover?" (#contact)
+      usage-tabs.tsx            # Radix Tabs client component, used by /research
     shared/
       duck-mark.tsx        # The Oxynet mark, inlined (generated from the app repo)
       section-wrapper.tsx  # Framer Motion useInView entrance animation ('use client')
@@ -77,7 +74,7 @@ public/
 ### Key Architecture Decisions
 
 **Server/Client boundary for code tabs:**
-`package-section.tsx` is an async Server Component that pre-renders all Shiki HTML and passes the strings to `usage-tabs.tsx` (Client Component with Radix Tabs). Shiki never ships to the client.
+`src/app/research/page.tsx` is an async Server Component that pre-renders all Shiki HTML and passes the strings to `usage-tabs.tsx` (Client Component with Radix Tabs). Shiki never ships to the client.
 
 **Shiki singleton:**
 `src/lib/shiki.ts` creates one `Highlighter` instance reused across requests. Theme: `github-dark-dimmed`, langs: `python`, `sh`, `bash`.

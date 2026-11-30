@@ -47,6 +47,16 @@
     --hairline: 30 30 30;
     --surface: 34 34 34;
 
+    /* The four frames of the ways-in map, in the order the data meets them:
+       the device, the ecosystem, the network, online. Hues step away from the
+       accent green as the data moves away from its source, so the accent keeps
+       meaning "Oxynet, selected". Used as faint fills and as label text; each
+       reads at least 6:1 as text on this ground. */
+    --zone-device: 45 212 191;
+    --zone-ecosystem: 96 165 250;
+    --zone-network: 129 140 248;
+    --zone-online: 192 132 252;
+
     /* Accent as TEXT. It flips; the fill does not (see accent.fill in the
        Tailwind theme). #00dc82 reads 10.9:1 on the near-black and 1.75:1 on
        white, so on a light ground it can be a fill with dark ink on it, never
@@ -93,6 +103,12 @@
     --hairline: 225 225 224;
     --surface: 218 218 218;
 
+    /* the ways-in frames, darker so their labels read 5:1 and up on #fbfbfa */
+    --zone-device: 15 118 110;
+    --zone-ecosystem: 29 78 216;
+    --zone-network: 67 56 202;
+    --zone-online: 126 34 206;
+
     --accent-rgb: 4 108 69;
     --warn-rgb: 146 64 14;
     --grad-from: #046c45;
@@ -132,6 +148,12 @@
     --ink-faint: 157 157 158;
     --hairline: 225 225 224;
     --surface: 218 218 218;
+
+    /* the ways-in frames, darker so their labels read 5:1 and up on #fbfbfa */
+    --zone-device: 15 118 110;
+    --zone-ecosystem: 29 78 216;
+    --zone-network: 67 56 202;
+    --zone-online: 126 34 206;
 
     --accent-rgb: 4 108 69;
     --warn-rgb: 146 64 14;

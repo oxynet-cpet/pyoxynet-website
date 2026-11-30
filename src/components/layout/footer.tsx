@@ -31,6 +31,7 @@ export function Footer() {
               {[
                 { label: 'Oxynet app', href: 'https://app.oxynet.net' },
                 { label: 'VT1 and VT2 from a CPET file', href: '/ventilatory-thresholds' },
+                { label: 'Research: evidence, papers, open models', href: '/research' },
                 { label: 'Developers and partners', href: '/developers' },
                 { label: 'Integration', href: '/integration' },
                 { label: 'Data transfer agreement', href: '/data-agreement' },
