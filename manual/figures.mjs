@@ -20,8 +20,11 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { L, GREEN, BLUE, ACCENT_TEXT, DOMAIN, SANS, MONO, WARN, WARN_DARK } from './tokens.mjs'
-import { morletPower, logPeriods, rasterURI, magma } from './wavelet.mjs'
+import { L, GREEN, BLUE, ACCENT_TEXT, DOMAIN, SANS, MONO, WARN } from './tokens.mjs'
+import {
+  morletPower, logPeriods, rasterURI, ventilationRatio, layerURI, strengthAlpha,
+  GRADED_BAND, STRENGTH_CAP, DETECTION_X, VE_RGB,
+} from './wavelet.mjs'
 import { CORPUS } from './config.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -460,13 +463,16 @@ export function figLoop({ W = 670 } = {}) {
 
 // ============================================================== 2.4  WAVELET MAP
 /**
- * The wavelet map, drawn the way the Oxynet application draws it: time against
- * log period, coloured by oscillation strength, with the detected episode boxed
- * and dashed because it was flagged rather than graded.
+ * The wavelet map, drawn the way the Oxynet application draws it since core
+ * v91: the ventilation layer (the one the episode boxes are found on) in red,
+ * its opacity on one fixed log scale of multiples of this recording's own
+ * background, the edges of the record hatched, and the episode boxed in white,
+ * dotted because it is outside the 25 to 140 s band Oxynet grades.
  *
  * See the note at the top of wavelet.mjs: the raster is computed here from the
- * same ventilation trace, the box and everything quantitative about it came
- * back from the API, and the caption has to say so.
+ * same ventilation trace with core's own construction, and the box and
+ * everything quantitative about it came back from the API. The build checks the
+ * two agree: the map's peak inside the box must be the API's clarity.
  */
 const SEPDOT = '·'
 export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
@@ -475,14 +481,28 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
   const P = { y0: 30, y1: HEIGHT - 62 }
   const H = HEIGHT
   const ev = api.eov.event
-  const PLO = 15
-  const PHI = 200
-  const periods = logPeriods(PLO, PHI, 44)
-  const power = morletPower(t, ch('VE'), { dt: 2, periods })
-  const uri = rasterURI(power)
+  const map = ventilationRatio(t, ch('VE'))
+  const uri = layerURI(map)
+  const PLO = map.periods[map.periods.length - 1]
+  const PHI = map.periods[0]
 
-  const tMax = (power.n - 1) * power.dt
-  const xOf = (v) => AX + (v / tMax) * (X1 - AX)
+  // The figure is honest only while the map says what the API said.
+  let peak = 0
+  map.rows.forEach((row, k) => {
+    const p = map.periods[k]
+    if (p < ev.period_lo_s || p > ev.period_hi_s) return
+    row.forEach((v, c) => {
+      const tt = map.t0 + c
+      if (tt >= ev.t_start && tt <= ev.t_end && v > peak) peak = v
+    })
+  })
+  if (Math.abs(peak - ev.clarity) > 0.1 * ev.clarity) {
+    throw new Error(`wavelet map disagrees with the API: peak ${peak.toFixed(2)} inside the box, clarity ${ev.clarity}`)
+  }
+
+  const tMin = map.t0
+  const tMax = map.t0 + map.n - 1
+  const xOf = (v) => AX + ((v - tMin) / (tMax - tMin)) * (X1 - AX)
   const lp = (v) => Math.log(v)
   const yOf = (v) => P.y0 + ((lp(PHI) - lp(v)) / (lp(PHI) - lp(PLO))) * (P.y1 - P.y0)
 
@@ -493,12 +513,38 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
     .join('')
 
   const tTicks = [0, 200, 400, 600, 800]
+    .filter((v) => v >= tMin && v <= tMax)
     .map((v) =>
       `<line x1="${fmt(xOf(v))}" y1="${P.y1}" x2="${fmt(xOf(v))}" y2="${P.y1 + 3}" stroke="${L.faint}" stroke-width="1"/>` +
       `<text x="${fmt(xOf(v))}" y="${P.y1 + 15}" font-family="${MONO}" font-size="9" fill="${L.faint}" text-anchor="middle">${v}</text>`)
     .join('')
 
-  // The episode, exactly as the application boxes it: dashed because not graded.
+  // The edges of the record, where the wavelet overlaps the end of the data.
+  const edgePath = (side) => {
+    const at = (k) => side === 'left'
+      ? xOf(Math.min(tMin + map.edge[k], tMax))
+      : xOf(Math.max(tMax - map.edge[k], tMin))
+    const x0 = fmt(side === 'left' ? xOf(tMin) : xOf(tMax))
+    const pts = map.periods.map((p, k) => `L${fmt(at(k))},${fmt(yOf(p))}`).join(' ')
+    return `M${x0},${fmt(yOf(PHI))} ${pts} L${x0},${fmt(yOf(PLO))} Z`
+  }
+  const edges =
+    `<defs>` +
+    `<pattern id="wv-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">` +
+    `<line x1="0" y1="0" x2="0" y2="6" stroke="#e5e5e5" stroke-opacity=".45" stroke-width="1.2"/></pattern>` +
+    `<clipPath id="wv-clip"><rect x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}"/></clipPath>` +
+    `<linearGradient id="wv-strength" x1="0" y1="0" x2="1" y2="0">` +
+    `<stop offset="0%" stop-color="rgb(${VE_RGB.join(',')})" stop-opacity="0"/>` +
+    `<stop offset="100%" stop-color="rgb(${VE_RGB.join(',')})" stop-opacity="1"/></linearGradient>` +
+    `</defs>` +
+    `<g clip-path="url(#wv-clip)"><path d="${edgePath('left')}" fill="url(#wv-hatch)"/>` +
+    `<path d="${edgePath('right')}" fill="url(#wv-hatch)"/></g>`
+
+  // The episode, exactly as the application boxes it: white, the line style
+  // saying whether CO2 confirmed it and whether it was graded.
+  const style = !ev.graded ? 'dotted' : ev.corroborated ? 'solid' : 'dashed'
+  const dash = { solid: '', dashed: ' stroke-dasharray="6 4"', dotted: ' stroke-dasharray="1.5 3"' }[style]
+  const meaning = { solid: 'confirmed by CO₂', dashed: 'not confirmed by CO₂', dotted: 'outside the graded band' }[style]
   const bx = xOf(ev.t_start)
   const bw = xOf(ev.t_end) - bx
   const by = yOf(ev.period_hi_s)
@@ -506,46 +552,55 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
   const box = (() => {
     // The episode sits low on a log period axis, so the label goes ABOVE the
     // box, and its width comes from the text rather than a guess.
-    const label = `${ev.t_start.toFixed(0)} to ${ev.t_end.toFixed(0)} s ${SEPDOT} ${ev.period_lo_s.toFixed(0)} to ${ev.period_hi_s.toFixed(0)} s ${SEPDOT} not graded`
+    const label = `${ev.t_start.toFixed(0)} to ${ev.t_end.toFixed(0)} s ${SEPDOT} ${ev.period_lo_s.toFixed(0)} to ${ev.period_hi_s.toFixed(0)} s ${SEPDOT} ${meaning}`
     const lw = label.length * 5.5 + 18
     const lx = Math.max(AX + 2, Math.min(bx + bw / 2 - lw / 2, X1 - lw - 2))
     const ly = by - 26
     return (
-      `<rect x="${fmt(bx)}" y="${fmt(by)}" width="${fmt(bw)}" height="${fmt(bh)}" fill="none" stroke="${WARN_DARK}" stroke-width="1.8" stroke-dasharray="5 3"/>` +
-      `<line x1="${fmt(bx + bw / 2)}" y1="${fmt(by)}" x2="${fmt(bx + bw / 2)}" y2="${fmt(ly + 17)}" stroke="${WARN_DARK}" stroke-width="1"/>` +
+      `<rect x="${fmt(bx)}" y="${fmt(by)}" width="${fmt(bw)}" height="${fmt(bh)}" fill="none" stroke="#ffffff" stroke-width="1.8"${dash}/>` +
+      `<line x1="${fmt(bx + bw / 2)}" y1="${fmt(by)}" x2="${fmt(bx + bw / 2)}" y2="${fmt(ly + 17)}" stroke="#ffffff" stroke-width="1"/>` +
       `<rect x="${fmt(lx)}" y="${fmt(ly)}" width="${fmt(lw)}" height="17" rx="3" fill="${L.strong}"/>` +
       `<text x="${fmt(lx + lw / 2)}" y="${fmt(ly + 12)}" font-family="${MONO}" font-size="9" fill="${L.bg}" text-anchor="middle">${label}</text>`
     )
   })()
 
-  // The band the graded definitions cover, so the reader can see the episode
-  // sitting outside it rather than being told.
-  const gLo = yOf(140)
-  const gHi = yOf(40)
+  // The band Oxynet grades, so the reader can see the episode sitting outside
+  // it rather than being told.
+  const gLo = yOf(GRADED_BAND[1])
+  const gHi = yOf(GRADED_BAND[0])
   const band =
-    `<line x1="${AX}" y1="${fmt(gLo)}" x2="${X1}" y2="${fmt(gLo)}" stroke="${L.bg}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>` +
-    `<line x1="${AX}" y1="${fmt(gHi)}" x2="${X1}" y2="${fmt(gHi)}" stroke="${L.bg}" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>` +
-    `<rect x="${AX + 6}" y="${fmt(gLo - 15)}" width="228" height="14" rx="3" fill="#00000099"/>` +
-    `<text x="${AX + 12}" y="${fmt(gLo - 5)}" font-family="${MONO}" font-size="9" fill="#ffffff">the 40 to 140 s band the definitions cover</text>`
+    `<line x1="${AX}" y1="${fmt(gLo)}" x2="${X1}" y2="${fmt(gLo)}" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>` +
+    `<line x1="${AX}" y1="${fmt(gHi)}" x2="${X1}" y2="${fmt(gHi)}" stroke="#ffffff" stroke-width="1" stroke-dasharray="3 3" opacity=".6"/>` +
+    `<rect x="${AX + 6}" y="${fmt(gLo - 15)}" width="210" height="14" rx="3" fill="#00000099"/>` +
+    `<text x="${AX + 12}" y="${fmt(gLo - 5)}" font-family="${MONO}" font-size="9" fill="#ffffff">the ${GRADED_BAND[0]} to ${GRADED_BAND[1]} s band Oxynet grades</text>`
 
+  // One fixed strength scale, as in the app: clear at 1x, full at 50x, 3x marked.
   const barW = 120
   const barX = AX
-  const barY = P.y1 + 34
-  const bar =
-    `<defs><linearGradient id="magma" x1="0" y1="0" x2="1" y2="0">` +
-    Array.from({ length: 7 }, (_, i) => {
-      const [r, g, b] = magma(i / 6)
-      return `<stop offset="${((i / 6) * 100).toFixed(0)}%" stop-color="rgb(${r | 0},${g | 0},${b | 0})"/>`
-    }).join('') +
-    `</linearGradient></defs>` +
-    `<rect x="${barX}" y="${barY}" width="${barW}" height="7" rx="2" fill="url(#magma)"/>` +
-    `<text x="${barX + barW + 8}" y="${barY + 7}" font-family="${MONO}" font-size="9" fill="${L.faint}">oscillation strength, weak to strong</text>`
+  const barY = P.y1 + 30
+  const ticks = [1, DETECTION_X, 10, STRENGTH_CAP]
+    .map((v, i, all) => {
+      const x = barX + strengthAlpha(v) * barW
+      const anchor = i === 0 ? 'start' : i === all.length - 1 ? 'end' : 'middle'
+      return `<text x="${fmt(x)}" y="${barY + 17}" font-family="${MONO}" font-size="8" fill="${v === DETECTION_X ? L.strong : L.faint}" text-anchor="${anchor}">${v === STRENGTH_CAP ? `${v}×+` : `${v}×`}</text>`
+    })
+    .join('')
+  const legend =
+    `<rect x="${barX}" y="${barY}" width="${barW}" height="7" rx="2" fill="#000"/>` +
+    `<rect x="${barX}" y="${barY}" width="${barW}" height="7" rx="2" fill="url(#wv-strength)"/>` +
+    ticks +
+    `<text x="${barX + barW + 8}" y="${barY + 7}" font-family="${MONO}" font-size="9" fill="${L.faint}">breathing, times this recording’s background (${DETECTION_X}× finds an episode)</text>` +
+    `<rect x="${X1 - 118}" y="${barY - 1}" width="18" height="9" fill="#000"/>` +
+    `<rect x="${X1 - 118}" y="${barY - 1}" width="18" height="9" fill="url(#wv-hatch)" stroke="${L.faint}" stroke-width=".6"/>` +
+    `<text x="${X1 - 94}" y="${barY + 7}" font-family="${MONO}" font-size="9" fill="${L.faint}">edge of the record</text>`
 
   return svg(
     W,
     H,
-    'A wavelet map of ventilation, time against oscillation period, with the detected episode boxed and the band the graded definitions cover marked',
-    `<image href="${uri}" x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" preserveAspectRatio="none"/>` +
+    'The ventilation layer of the oscillation map, time against oscillation period on one fixed strength scale, with the detected episode boxed, the band Oxynet grades marked and the edges of the record hatched',
+    `<rect x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" fill="#000"/>` +
+      `<image href="${uri}" x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" preserveAspectRatio="none"/>` +
+      edges +
       `<rect x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" fill="none" stroke="${L.line}" stroke-width="1"/>` +
       band +
       box +
@@ -554,7 +609,7 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
       axisLabel(0, P.y0 - 8, 'Oscillation period', 'start') +
       unitLabel(X1, P.y0 - 8, 'seconds, log scale') +
       unitLabel(X1, P.y1 + 15, 'seconds') +
-      bar
+      legend
   )
 }
 

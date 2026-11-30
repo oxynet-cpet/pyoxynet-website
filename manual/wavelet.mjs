@@ -1,10 +1,20 @@
 /**
  * The wavelet map, reproduced from the one the Oxynet application draws.
  *
- * The app renders `eob.maps.evidence` as a raster of time against log period,
- * coloured by oscillation strength, with each detected episode boxed: a dashed
- * amber box for an episode that was flagged but not graded, a solid box for a
- * graded one. This module draws the same picture for print.
+ * Since core v91 the app overlays three layers of time against log period. The
+ * base layer, always drawn, is ventilation: the map the episode boxes are found
+ * on, in red, its opacity on one fixed log scale of multiples of the
+ * recording's own background (clear at 1x, full at 50x). Boxes are white:
+ * solid when CO2 confirmed the episode, dashed when it did not, dotted when the
+ * rhythm is outside the 25 to 140 s band Oxynet grades. The edges of the record,
+ * where the wavelet overlaps the end of the data, are hatched.
+ * `ventilationRatio` and `layerURI` draw that base layer for print, with core's
+ * own construction (oxynet/eob/events.py `normalised_spectrogram`): a 300 s
+ * rolling-mean detrend on a 1 s grid, a Morlet transform (w0 = 6), and power
+ * divided by a background fitted across periods with the graded band
+ * down-weighted. The older `morletPower` below normalises each period by its
+ * own median over time, which core rejected for the detector (a sustained
+ * oscillation raises its own median); it stays for the small illustrations.
  *
  * HONESTY NOTE, and it belongs in the caption of any figure built from this:
  * the map itself is computed here, from the same ventilation trace, because the
@@ -194,6 +204,148 @@ export function rasterURI({ rows, n }, { gamma = 0.45 } = {}) {
       buf[o] = rr
       buf[o + 1] = gg
       buf[o + 2] = bb
+    }
+  }
+  return pngDataURI(buf, n, h)
+}
+
+// ---------------------------------------------------------------- the app's base layer
+// Core's constants, restated: oxynet/eob/events.py EVENT_PERIODS, features.py
+// EOB_PERIOD_MIN/MAX and the 300 s detrend of normalised_spectrogram, margin.py
+// COI_EFOLDS. The strength scale is ui/src/lib/eovLayers.ts.
+export const EVENT_PERIODS = Array.from({ length: 60 }, (_, i) =>
+  Math.exp(Math.log(20) + ((Math.log(250) - Math.log(20)) * i) / 59))
+export const GRADED_BAND = [25, 140]
+export const STRENGTH_CAP = 50
+export const DETECTION_X = 3
+export const VE_RGB = [248, 113, 113]
+
+/** Opacity for a value in multiples of background, on the app's fixed log scale. */
+export function strengthAlpha(v) {
+  if (!(v > 1)) return 0
+  return Math.min(1, Math.log(v) / Math.log(STRENGTH_CAP))
+}
+
+/** Core's background: weighted log-log line, band down-weighted, two refits. */
+function backgroundSpectrum(periods, meanPower) {
+  const lp = periods.map(Math.log)
+  const lq = meanPower.map((q) => Math.log(Math.max(q, 1e-30)))
+  let w = periods.map((p) => (p >= GRADED_BAND[0] && p <= GRADED_BAND[1] ? 0.15 : 1))
+  // numpy.polyfit's `w` multiplies the residual, so the least-squares weight
+  // is w squared.
+  const fit = (ww) => {
+    let sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0
+    for (let i = 0; i < lp.length; i++) {
+      const v = ww[i] * ww[i]
+      sw += v; sx += v * lp[i]; sy += v * lq[i]; sxx += v * lp[i] * lp[i]; sxy += v * lp[i] * lq[i]
+    }
+    const slope = (sw * sxy - sx * sy) / (sw * sxx - sx * sx)
+    return [slope, (sy - slope * sx) / sw]
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const [a, b] = fit(w)
+    w = w.map((v, i) => v * Math.exp(-Math.max(0, lq[i] - (a * lp[i] + b))))
+  }
+  const [a, b] = fit(w)
+  return lp.map((x) => Math.exp(a * x + b))
+}
+
+/**
+ * Ventilation's wavelet power in multiples of its fitted background, as the
+ * app's base layer: `rows` from the longest period to the shortest, on a 1 s
+ * grid starting at the first sample, with `edge` (seconds from each end inside
+ * the cone of influence) per row.
+ */
+export function ventilationRatio(t, y) {
+  const t0 = t[0]
+  const tEnd = t[t.length - 1]
+  const n = Math.floor(tEnd - t0) + 1
+  const grid = new Float64Array(n)
+  let j = 0
+  for (let i = 0; i < n; i++) {
+    const x = t0 + i
+    while (j < t.length - 2 && t[j + 1] < x) j++
+    const f = t[j + 1] === t[j] ? 0 : (x - t[j]) / (t[j + 1] - t[j])
+    grid[i] = y[j] + (y[j + 1] - y[j]) * Math.max(0, Math.min(1, f))
+  }
+  // pandas rolling(300, center=True, min_periods=50).mean()
+  const win = 300
+  const resid = new Float64Array(n)
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - Math.floor(win / 2))
+    const b = Math.min(n, i - Math.floor(win / 2) + win)
+    let s = 0
+    for (let k = a; k < b; k++) s += grid[k]
+    resid[i] = b - a >= 50 ? grid[i] - s / (b - a) : 0
+  }
+  let mean = 0
+  for (const v of resid) mean += v
+  mean /= n
+  for (let i = 0; i < n; i++) resid[i] -= mean
+
+  // Core's transform exactly (oxynet/eob/wavelet.py cwt_morlet): the analytic
+  // Morlet in the frequency domain, psi = pi^-1/4 exp(-(s w - w0)^2 / 2) on
+  // positive frequencies, times sqrt(s), over the DFT of the whole record. A
+  // DFT is circular, so the record wraps at its ends, which is why the edges
+  // are marked (`edge`) rather than trusted. A direct DFT, restricted to the
+  // frequencies where psi is not negligible, keeps it exact without an FFT.
+  const w0 = 6
+  const periods = EVENT_PERIODS
+  const cosT = new Float64Array(n), sinT = new Float64Array(n)
+  for (let k = 0; k < n; k++) { cosT[k] = Math.cos((2 * Math.PI * k) / n); sinT[k] = Math.sin((2 * Math.PI * k) / n) }
+  const Xr = new Float64Array(n), Xi = new Float64Array(n)
+  for (let k = 0; k < n; k++) {
+    let re = 0, im = 0
+    for (let i = 0; i < n; i++) { const m = (k * i) % n; re += resid[i] * cosT[m]; im -= resid[i] * sinT[m] }
+    Xr[k] = re; Xi[k] = im
+  }
+  const omega = (k) => (2 * Math.PI * (k < n / 2 ? k : k - n)) / n
+  const power = []
+  for (const T of periods) {
+    const s = (T * (w0 + Math.sqrt(2 + w0 * w0))) / (4 * Math.PI)
+    const ks = []
+    for (let k = 1; k < n; k++) {
+      const w = omega(k)
+      if (w <= 0) continue
+      const ps = Math.PI ** -0.25 * Math.exp(-0.5 * (s * w - w0) ** 2) * Math.sqrt(s)
+      if (ps > 1e-12) ks.push([k, ps])
+    }
+    const row = new Float64Array(n)
+    for (let i = 0; i < n; i++) {
+      let re = 0, im = 0
+      for (const [k, ps] of ks) {
+        const m = (k * i) % n
+        re += ps * (Xr[k] * cosT[m] - Xi[k] * sinT[m])
+        im += ps * (Xr[k] * sinT[m] + Xi[k] * cosT[m])
+      }
+      row[i] = (re * re + im * im) / (n * n)
+    }
+    power.push(row)
+  }
+  const meanPower = power.map((r) => r.reduce((a, b) => a + b, 0) / n)
+  const bg = backgroundSpectrum(periods, meanPower)
+  const ratio = power.map((r, k) => r.map((v) => (bg[k] > 0 ? v / bg[k] : 0)))
+  const edge = periods.map((T) => Math.SQRT2 * (T * (w0 + Math.sqrt(2 + w0 * w0))) / (4 * Math.PI))
+  // longest period first, so the raster can be written with long periods on top
+  return {
+    rows: ratio.slice().reverse(),
+    periods: periods.slice().reverse(),
+    edge: edge.slice().reverse(),
+    n, t0,
+  }
+}
+
+/** The base layer as the app draws it: red, opacity on the fixed log scale, on black. */
+export function layerURI({ rows, n }, rgb = VE_RGB) {
+  const h = rows.length
+  const buf = Buffer.alloc(n * h * 3)
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < n; c++) {
+      const a = strengthAlpha(rows[r][c])
+      const o = (r * n + c) * 3
+      buf[o] = rgb[0] * a
+      buf[o + 1] = rgb[1] * a
+      buf[o + 2] = rgb[2] * a
     }
   }
   return pngDataURI(buf, n, h)

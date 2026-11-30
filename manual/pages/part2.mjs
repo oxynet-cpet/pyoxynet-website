@@ -214,7 +214,7 @@ export function oscillationLeft() {
     <div style="margin-top:10px">${figOscillation({ COMPACT: true })}</div>
     ${caption(`The episode in the raw traces first: ventilation cycling while end-tidal carbon dioxide moves against it, ${Math.abs(e.phase_deg).toFixed(0)} degrees out of phase, which is what a disturbance in the ventilatory control loop does and what a movement artefact does not.`, 'max-width:620px;margin-bottom:8px')}
     <div>${figWavelet({ H: 194 })}</div>
-    ${caption(`The same view the Oxynet application draws: a wavelet map of ventilation, time against oscillation period, brighter where the rhythm is stronger, with the detected episode boxed and dashed because it was flagged and not graded. The box, its period band and everything quantitative about it came back from the API. The map behind it is computed from the same ventilation trace for this figure, because the detector returns the episode list without the raster behind it.`, 'max-width:620px')}
+    ${caption(`The same view the Oxynet application draws: the breathing layer of its oscillation map, brighter where the rhythm stands further above this recording’s own background, on one fixed scale from 1 to 50 times. The box is dotted because the rhythm is outside the band Oxynet grades; hatching marks the record’s edges. The box and its numbers came back from the API. The map is computed from the same trace, as the engine computes it, because the API returns episodes without the raster.`, 'max-width:620px')}
     ${tiles([
       ['Period', `${e.period_peak_s.toFixed(0)} s`, `band ${e.period_lo_s.toFixed(0)} to ${e.period_hi_s.toFixed(0)} s`],
       ['Amplitude', `${e.amplitude_pct_ve.toFixed(0)} %`, `of ventilation, ${e.amplitude_l_min.toFixed(1)} L/min`],
@@ -248,7 +248,7 @@ export function oscillationRight() {
       <div>${code(payload, { size: 10.5, width: 300 })}</div>
       <div>
         <h3>Not graded, and not normal either</h3>
-        <p style="font-size:13.5px;line-height:1.6;margin-bottom:9px">The published definitions cover periods between roughly forty and one hundred and forty seconds. This rhythm ran at twenty-one, so it falls outside them and the engine declines to grade it. The burden is returned as zero, which is the correct answer to the question that was asked.</p>
+        <p style="font-size:13.5px;line-height:1.6;margin-bottom:9px">The published definitions cover periods between roughly forty and one hundred and forty seconds, and Oxynet grades from twenty-five, because a short cycle is what a short delay in the control loop produces. This rhythm ran at twenty-one, so it falls outside both and the engine declines to grade it. The burden is returned as zero, which is the correct answer to the question that was asked.</p>
         <p style="font-size:13.5px;line-height:1.6;margin:0">The rhythm is reported alongside the grade, so a corroborated oscillation 6.7 times above this recording’s background is not lost behind a negative answer. Which of the two matters in a given case is a clinical judgement.</p>
       </div>
     </div>
