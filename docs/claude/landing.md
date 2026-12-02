@@ -5,7 +5,7 @@ for the landing page; change it first, then the page.
 
 Where each part lives: `what-it-adds-section.tsx` (2), `trust-section.tsx` (4),
 `doors-section.tsx` with `doors-explorer.tsx` (3), `custom-models-section.tsx` (5),
-`contact-section.tsx` (6); the gate, maturity states and "What Oxynet is not" in
+`contact-section.tsx` (6); the maturity states and "What Oxynet is not" in
 `content/evidence.ts`, shared by section 4 and `src/app/research/page.tsx`; the lab-model
 steps in `/developers/partners#lab-model`.
 
@@ -152,8 +152,13 @@ section 2 and is the way to everything else.
 
 For researchers, and for anyone who follows "all the evidence". Its headings are needs too:
 
-1. **How were the models checked?** The validation text, and the promotion gate's four
-   criteria (`content/evidence.ts`), on a cohort the model never saw.
+1. **How were the models checked?** The validation text, and the registry described
+   generically: versions kept in a registry that change as the evidence does (never
+   "reviewed": the 0.x versions were promoted without review), each measured against expert
+   labels before the router relies on it, model and version named in every answer.
+   Never the members, versions or criteria (founder, 2026-12-02: "this is evolving
+   rapidly"). The four-criteria gate printed here until then was removed: not every served
+   version was promoted through it.
 2. **What is solid and what is still beta?** The three tiers.
 3. **What shouldn't I use it for?** "What Oxynet is not".
 4. **Where are the papers?** The list from `content/publications.ts`, as today.

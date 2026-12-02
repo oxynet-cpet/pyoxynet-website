@@ -15,14 +15,16 @@
 import { groupedPublications } from './publications.mjs'
 import { VENDOR_FORMATS } from './generated/registry.mjs'
 
-export const VERSION = '2.6'
-export const DATE = 'November 2026'
+export const VERSION = '2.7'
+export const DATE = 'December 2026'
 
+// No model list here: the registry moves faster than an edition does, so the
+// manual describes it generically and every answer names its model and version
+// (founder, 2026-12-02: "this is evolving rapidly").
 export const ENGINE = {
   api: 'v1',
   host: 'app.oxynet.net',
   analysisVersion: '2026.11',
-  models: ['fellowship (committee)', 'treebeard v0.2.0', 'gandalf v0.1.0', 'pippin v0.1.0', 'rosie v0.1.0', 'bilbo v0.1.1', 'samwise v0.1.2'],
 }
 
 export const CONTACT = {
@@ -72,6 +74,8 @@ export const OUTPUT = {
 }
 
 export const CHANGELOG = [
+  ['2.7', 'December 2026',
+    'The models are described generically, as the service now describes them (founder, 2026-12-02: “this is evolving rapidly”): versions kept in a registry that change as the evidence does, the best measured method answering when no model is named (usually a committee of Oxynet’s models), and every answer naming the model and the version. Gone: the committee’s composition (pages 5, 6, 8, 12 and 15), the network’s name on page 15, the old naming rule on page 12, the architecture on page 26, and the model list in the engine snapshot, which no page printed. The four-criteria promotion gate (pages 9, 16 and 30) and the Production definition (page 29) said every served model had cleared it, which not every served version did, so those places now say what is true of every one: it is measured against expert labels across centres before the router relies on it. No recorded API response changed.'],
   ['2.6', 'November 2026',
     'The oscillation map on page 17 is redrawn as the application draws it since core v91: the breathing layer in red on one fixed strength scale (1 to 50 times this recording\u2019s background, 3 marked), computed the way the engine computes it, so its peak inside the box equals the clarity the API returned (6.65), which the build now checks. The box is white and dotted because the rhythm is outside the graded band, the band is drawn at 25 to 140 s, the band Oxynet grades, instead of the published 40 to 140 s, and the edges of the record are hatched. Page 18 says Oxynet grades from twenty-five seconds. No recorded API response changed.'],
   ['2.5', 'November 2026',

@@ -191,14 +191,17 @@ export default async function ApiV1Page() {
             developed on one heart-failure cohort, transportability untested.
           </p>
           <p>
-            With no <code>model</code> named, the thresholds come from the method with the best
-            measured record on that kind of test, the same routed answer the browser and MCP give.
-            First in that order is a committee, <code>fellowship</code>: gradient-boosted trees
-            (treebeard, which needs only VO2, VCO2 and VE) and Oxynet&apos;s neural networks,
-            combined; <code>provenance.members</code> names them. It answers
-            when every member can run on the recording; otherwise a single method answers, treebeard
-            first, so a file without end-tidal gases is still analysed. <code>provenance.selection</code>{' '}
-            says which method answered and why.
+            With no <code>model</code> named, Oxynet answers with its best measured method for the
+            recording, the same routed answer the browser and MCP give: usually a committee of its
+            models (<code>fellowship</code>), where <code>provenance.members</code> names them and{' '}
+            <code>provenance.selection</code> says why. Where that cannot run, a single method
+            answers, so a file without end-tidal gases is still analysed.
+          </p>
+          <p>
+            Oxynet&apos;s models are versions kept in a registry, and they change as the
+            evidence does. <code>GET /v1/capabilities</code> lists the models a key can run, each
+            with what it is best for (<code>best_for</code>), and every answer names the model and
+            the version that produced it.
           </p>
           <p>
             <code>POST /v1/cpet/{'{id}'}/assess</code> (MCP: <code>assess_cpet</code>) runs every

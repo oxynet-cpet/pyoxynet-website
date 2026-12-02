@@ -44,7 +44,7 @@ export function whatItIsNot() {
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px">
         <div>
           ${chip('Production', ACCENT_TEXT, '#00dc8214')}
-          <p style="font-size:12.5px;line-height:1.55;color:${L.body};margin:8px 0 0">Answering on the live API, with the evaluation that let each model ship stored beside it. Threshold detection carries the longest record.</p>
+          <p style="font-size:12.5px;line-height:1.55;color:${L.body};margin:8px 0 0">Answering on the live API, with every model measured against expert labels before the router relies on it. Threshold detection carries the longest record.</p>
         </div>
         <div>
           ${chip('Available', BLUE, '#1557991a')}
@@ -87,7 +87,7 @@ export function evidence() {
       ])}
       ${status('Operational', BLUE, '#1557991a', [
         'Everything marked Production on page 6 is answering on the live API now.',
-        'Every promoted model ships with the evaluation that let it through the gate, so a result can be re-checked without re-running inference.',
+        'Every model is a version kept in a registry, and every answer names the model and the version that produced it.',
         'Deterministic inference: the same recording returns the same numbers on the same model version.',
       ])}
       ${status('Research', WARN, '#92400e14', [
@@ -102,9 +102,8 @@ export function evidence() {
         <p style="font-size:13.5px;line-height:1.6;margin:0 0 9px">The engine can also compute the classical criteria: the V-slope and respiratory compensation break points, the ventilatory equivalent nadir, the end-tidal carbon dioxide peak. They are textbook rules evaluated on the file's own signal. They carry no confidence and they never override a model.</p>
         <p style="font-size:13.5px;line-height:1.6;margin:0">On the reference recording the automated V-slope fit returned slopes of 1.30 and 1.42 either side of its break point. Slopes that barely differ mean no break point was found, and the response reports the fit so a reader can see it instead of being handed a number to trust.</p>
       </div>
-      <div>${railBlock('accent', 'Promotion gate',
-        rp('Evaluated on a cohort it never saw, on both axes, and all four must clear:') +
-        `<p style="font-family:${MONO};font-size:11.5px;line-height:1.72;color:${L.strong};margin:0">V̇O₂ bias ≤ 120 mL/min<br>V̇O₂ correlation ≥ 0.80<br>time bias ≤ 60 s<br>time correlation ≥ 0.80</p>`)}</div>
+      <div>${railBlock('accent', 'Measured, then relied on',
+        rp('Every model the service runs is measured against expert labels across centres before the router relies on it, and with no model named the method with the best measured record on that kind of test answers. Versions change as the evidence does.', true))}</div>
     </div>
     <div style="margin-top:14px">${callout(`The publication list is maintained at <b style="color:${L.strong}">${extlink(LINKS.site)}</b>, and the open-source Python package, pyoxynet, at <b style="color:${L.strong}">${extlink(LINKS.pypi)}</b> runs the research models from the papers locally and generates synthetic tests.`)}</div>`
 

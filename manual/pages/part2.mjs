@@ -54,8 +54,8 @@ export function technology() {
     <p style="font-size:19px;line-height:1.45;font-weight:500;color:${L.strong};margin:0 0 18px;max-width:600px">Signal processing, machine learning and deep learning, applied to a signal that has had comparatively little of it.</p>
     ${layer('Signal processing', 'Conditioning, spectral analysis, phase',
       'Sampling-aware per-channel smoothing, resampling to a common grid, continuous wavelet analysis over the oscillation band, cross-channel coherence and phase. Deterministic arithmetic, and where signal integrity is decided.')}
-    ${layer('Machine learning', 'Trees and networks, combined',
-      'With no model named, a committee answers: gradient-boosted trees, which need only V̇O₂, V̇CO₂ and V̇E, combined with CNNs over the breath series. Where it cannot run, one method answers and says why. Recurrent and transformer variants are benchmarked against them on held-out cohorts.')}
+    ${layer('Machine learning', 'Versioned models, best measured first',
+      'Gradient-boosted trees and neural networks, kept as versions in a registry that change as the evidence does. With no model named, the best measured method for the recording answers, usually a committee of Oxynet’s models. Where that cannot run, one method answers and says why, so a file without end-tidal gases is still analysed.')}
     ${layer('Representation learning', 'Structure without labels',
       'An unsupervised representation learned from the recordings themselves, in which the intensity domains appear as regions with width. A transition then has an extent that can be measured, instead of being treated as an instant.')}
     ${layer('Ablation', 'Not every channel, every time',
@@ -68,7 +68,7 @@ export function technology() {
       rp('With no model named, the response names the method chosen, the reason, and the evidence the choice rests on.') +
       rp('A key reaches only the models it holds. A committee member it cannot name is listed with the reason it was withheld.', true)) +
     railBlock('surface', 'Named, versioned, pinned',
-      rp('Models carry names rather than architecture strings. Same name at a new version means the same cohort, improved; a new name means a different cohort or family.') +
+      rp('Models carry names rather than architecture strings, and each is a version kept in a registry. <span class="mono" style="font-size:11.5px">/v1/capabilities</span> lists the models a key can run, each with what it is best for.') +
       rp('The manifest wins: the version pinned server-side is served whatever a client asks for, and the response says which one answered.', true)) +
     railBlock('warn', 'Deterministic by design',
       rp('The same recording returns the same numbers on the same model version. There is no sampling, no temperature and no run-to-run variation, and when the served version changes the response names the new one.', true))
@@ -142,7 +142,7 @@ export function thresholdsLeft() {
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid ${L.line}">
       <h3 style="margin-bottom:6px">What one network emits</h3>
       ${figProbabilities()}
-      ${caption(`Three class probabilities every second, stacked, from one of Oxynet's networks, gandalf, called on the breath records directly. Its thresholds are a detector run over these curves, which is why a subject who never leaves the moderate domain never produces a crossing: here ${preds._provenance.vt1_time_s} and ${preds._provenance.vt2_time_s} seconds. The answer opposite, given when no model is named, comes from a committee of networks and gradient-boosted trees, which emit no such curves: ${api.vt.findings.vt1_time_s} and ${api.vt.findings.vt2_time_s} seconds.`, 'max-width:620px')}
+      ${caption(`Three class probabilities every second, stacked, from one of Oxynet's networks, called on the breath records directly. Its thresholds are a detector run over these curves, which is why a subject who never leaves the moderate domain never produces a crossing: here ${preds._provenance.vt1_time_s} and ${preds._provenance.vt2_time_s} seconds. The answer opposite, given when no model is named, comes from a committee of Oxynet's models, which emits no such curves: ${api.vt.findings.vt1_time_s} and ${api.vt.findings.vt2_time_s} seconds.`, 'max-width:620px')}
     </div>`
 
   return page({ id: 'p15', body: rh('2.3 Ventilatory thresholds') + wide(main) + folio('15') })
@@ -188,11 +188,10 @@ export function thresholdsRight() {
         <h3>Against the label the file carried</h3>
         <p style="font-size:13.5px;line-height:1.55;margin-bottom:12px">This export arrived with thresholds already stored in it, set by the clinician who ran the test. They were not shown to the model.</p>
         ${table(['', 'Stored label', 'Oxynet', '&#916;'], rows, { align: ['left', 'right', 'right', 'right'] })}
-        ${caption('Oxygen uptake in mL/min. One test is an illustration, not an evaluation: the promotion gate is what a model is held to.')}
+        ${caption('Oxygen uptake in mL/min. One test is an illustration, not an evaluation: a model is measured across centres before it is relied on.')}
       </div>
-      <div>${railBlock('accent', 'Promotion gate',
-        rp('No model reaches the registry without clearing, on a held-out cohort:') +
-        `<p style="font-family:${MONO};font-size:11.5px;line-height:1.72;color:${L.strong};margin:0">V̇O₂ bias ≤ 120 mL/min<br>V̇O₂ correlation ≥ 0.80<br>time bias ≤ 60 s<br>time correlation ≥ 0.80</p>`)}</div>
+      <div>${railBlock('accent', 'Measured, then relied on',
+        rp('Every model the service runs is measured against expert labels across centres before the router relies on it. With no model named, the best measured method answers.', true))}</div>
     </div>
     <div style="margin-top:16px;padding-top:14px;border-top:1px solid ${L.line}">
       <h3>A threshold that is not there</h3>

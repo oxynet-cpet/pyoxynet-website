@@ -87,11 +87,12 @@ export default function AnalysesPage() {
       <Section id="promotion" title="How a model reaches production">
         <Prose>
           <p>
-            A threshold model is promoted only after evaluation on a cohort it never saw, on both
-            axes, clearing all four of: V&#775;O&#8322; bias &le; 120 mL/min, V&#775;O&#8322;
-            correlation &ge; 0.80, time bias &le; 60 s, time correlation &ge; 0.80. Every promoted
-            model ships with the evaluation that let it through, and its name and version are in the{' '}
-            <code>provenance</code> of every result it produces.
+            Oxynet&apos;s models are versions kept in a registry, and they change as the
+            evidence does. Every model the service runs is measured against expert labels across
+            centres before the router relies on it, and with no model named the method with the
+            best measured record on that kind of test answers. <code>GET /v1/capabilities</code>{' '}
+            lists the models a key can run, each with what it is best for, and every result names
+            the model and the version that produced it in its <code>provenance</code>.
           </p>
         </Prose>
       </Section>
