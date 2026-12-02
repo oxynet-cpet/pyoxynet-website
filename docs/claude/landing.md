@@ -153,8 +153,9 @@ section 2 and is the way to everything else.
 For researchers, and for anyone who follows "all the evidence". Its headings are needs too:
 
 1. **How were the models checked?** The validation text, and the registry described
-   generically: reviewed versions that improve as the evidence does, each measured against
-   expert labels before the router relies on it, model and version named in every answer.
+   generically: versions kept in a registry that change as the evidence does (never
+   "reviewed": the 0.x versions were promoted without review), each measured against expert
+   labels before the router relies on it, model and version named in every answer.
    Never the members, versions or criteria (founder, 2026-12-02: "this is evolving
    rapidly"). The four-criteria gate printed here until then was removed: not every served
    version was promoted through it.
