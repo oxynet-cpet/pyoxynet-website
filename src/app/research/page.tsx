@@ -89,7 +89,7 @@ export default async function ResearchPage() {
                 model is measured by.
               </p>
               <p>
-                Oxynet&apos;s models are reviewed versions kept in a registry, and they improve as
+                Oxynet&apos;s models are versions kept in a registry, and they change as
                 the evidence does. Every model the service runs is measured against expert labels
                 across centres before the router relies on it, and every answer names the model and
                 the version that produced it.

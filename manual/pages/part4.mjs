@@ -87,7 +87,7 @@ export function evidence() {
       ])}
       ${status('Operational', BLUE, '#1557991a', [
         'Everything marked Production on page 6 is answering on the live API now.',
-        'Every model is a reviewed version kept in a registry, and every answer names the model and the version that produced it.',
+        'Every model is a version kept in a registry, and every answer names the model and the version that produced it.',
         'Deterministic inference: the same recording returns the same numbers on the same model version.',
       ])}
       ${status('Research', WARN, '#92400e14', [
@@ -103,7 +103,7 @@ export function evidence() {
         <p style="font-size:13.5px;line-height:1.6;margin:0">On the reference recording the automated V-slope fit returned slopes of 1.30 and 1.42 either side of its break point. Slopes that barely differ mean no break point was found, and the response reports the fit so a reader can see it instead of being handed a number to trust.</p>
       </div>
       <div>${railBlock('accent', 'Measured, then relied on',
-        rp('Every model the service runs is measured against expert labels across centres before the router relies on it, and with no model named the method with the best measured record on that kind of test answers. Versions improve as the evidence does.', true))}</div>
+        rp('Every model the service runs is measured against expert labels across centres before the router relies on it, and with no model named the method with the best measured record on that kind of test answers. Versions change as the evidence does.', true))}</div>
     </div>
     <div style="margin-top:14px">${callout(`The publication list is maintained at <b style="color:${L.strong}">${extlink(LINKS.site)}</b>, and the open-source Python package, pyoxynet, at <b style="color:${L.strong}">${extlink(LINKS.pypi)}</b> runs the research models from the papers locally and generates synthetic tests.`)}</div>`
 

@@ -54,8 +54,8 @@ export function technology() {
     <p style="font-size:19px;line-height:1.45;font-weight:500;color:${L.strong};margin:0 0 18px;max-width:600px">Signal processing, machine learning and deep learning, applied to a signal that has had comparatively little of it.</p>
     ${layer('Signal processing', 'Conditioning, spectral analysis, phase',
       'Sampling-aware per-channel smoothing, resampling to a common grid, continuous wavelet analysis over the oscillation band, cross-channel coherence and phase. Deterministic arithmetic, and where signal integrity is decided.')}
-    ${layer('Machine learning', 'Reviewed versions, best measured first',
-      'Gradient-boosted trees and neural networks, kept as reviewed versions in a registry that improve as the evidence does. With no model named, the best measured method for the recording answers, usually a committee of Oxynet’s models. Where that cannot run, one method answers and says why, so a file without end-tidal gases is still analysed.')}
+    ${layer('Machine learning', 'Versioned models, best measured first',
+      'Gradient-boosted trees and neural networks, kept as versions in a registry that change as the evidence does. With no model named, the best measured method for the recording answers, usually a committee of Oxynet’s models. Where that cannot run, one method answers and says why, so a file without end-tidal gases is still analysed.')}
     ${layer('Representation learning', 'Structure without labels',
       'An unsupervised representation learned from the recordings themselves, in which the intensity domains appear as regions with width. A transition then has an extent that can be measured, instead of being treated as an instant.')}
     ${layer('Ablation', 'Not every channel, every time',
@@ -68,7 +68,7 @@ export function technology() {
       rp('With no model named, the response names the method chosen, the reason, and the evidence the choice rests on.') +
       rp('A key reaches only the models it holds. A committee member it cannot name is listed with the reason it was withheld.', true)) +
     railBlock('surface', 'Named, versioned, pinned',
-      rp('Models carry names rather than architecture strings, and each is a reviewed version kept in a registry. <span class="mono" style="font-size:11.5px">/v1/capabilities</span> lists the models a key can run, each with what it is best for.') +
+      rp('Models carry names rather than architecture strings, and each is a version kept in a registry. <span class="mono" style="font-size:11.5px">/v1/capabilities</span> lists the models a key can run, each with what it is best for.') +
       rp('The manifest wins: the version pinned server-side is served whatever a client asks for, and the response says which one answered.', true)) +
     railBlock('warn', 'Deterministic by design',
       rp('The same recording returns the same numbers on the same model version. There is no sampling, no temperature and no run-to-run variation, and when the served version changes the response names the new one.', true))

@@ -198,7 +198,7 @@ export default async function ApiV1Page() {
             answers, so a file without end-tidal gases is still analysed.
           </p>
           <p>
-            Oxynet&apos;s models are reviewed versions kept in a registry, and they improve as the
+            Oxynet&apos;s models are versions kept in a registry, and they change as the
             evidence does. <code>GET /v1/capabilities</code> lists the models a key can run, each
             with what it is best for (<code>best_for</code>), and every answer names the model and
             the version that produced it.

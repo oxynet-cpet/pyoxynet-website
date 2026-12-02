@@ -36,7 +36,7 @@ export function mission() {
     ${caption(`Every point is one breath of one real test. On the left, the file as the cart exported it. In the middle, the same breaths placed into intensity domains with both thresholds located, ${api.vt.provenance.latency_ms.toFixed(0)} milliseconds of model time later. On the right, a ventilatory rhythm the file was never asked about.`, 'max-width:620px')}
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid ${L.line};display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
       ${[
-        ['Machine learning', 'Gradient-boosted trees and neural networks over the breath series, kept as reviewed versions in a registry that improve as the evidence does.'],
+        ['Machine learning', 'Gradient-boosted trees and neural networks over the breath series, kept as versions in a registry that change as the evidence does.'],
         ['Signal processing', 'Continuous wavelet analysis for the ventilatory rhythms, cross-channel coherence and phase for whether the trace can be believed.'],
         ['Learned representation', `Structure recovered without labels, and self-supervised pretraining in development. Named in full in ${xref('2.1')}.`],
       ].map(([h, b]) => `
@@ -166,7 +166,7 @@ export function lifecycle() {
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
         ${[
           ['Research', 'Cohorts arrive from laboratories that do this work for its own sake. Experts label them. Models are trained and evaluated, and what is learned is written up and put through peer review, which is the part of the process we do not control.'],
-          ['Development', 'A model becomes a reviewed version in a registry, pinned and named with its version in every answer. Versions improve as the evidence does.'],
+          ['Development', 'A model becomes a version in a registry, pinned and named with its version in every answer. Versions change as the evidence does.'],
           ['Deployment', 'It answers on an endpoint, in a package, or inside a partner’s product. What it then cannot yet do is the next research question, and the cycle closes.'],
         ].map(([h, b]) => `
         <div>
