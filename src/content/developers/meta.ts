@@ -11,8 +11,8 @@ import results from '../../../manual/data/api-results.json'
 
 export const DOCS = {
   /** Bump when a page changes in a way an integrator would care about. */
-  version: '1.8',
-  updated: '2026-11-30',
+  version: '1.9',
+  updated: '2026-12-02',
   /** The only API version that exists. Matches `info.version` in the OpenAPI schema. */
   apiVersion: 'v1',
 } as const

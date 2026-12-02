@@ -128,7 +128,7 @@ export default function DevelopersOverview() {
           </p>
         </Prose>
         <div className="grid sm:grid-cols-3 gap-4 mb-8">
-          <Card><StatusBadge status="production" /><p className="text-sm text-ink-body mt-3 leading-relaxed">Answering on the live API, with the evaluation that let each model ship stored beside it.</p></Card>
+          <Card><StatusBadge status="production" /><p className="text-sm text-ink-body mt-3 leading-relaxed">Answering on the live API, with every model measured against expert labels before the router relies on it.</p></Card>
           <Card><StatusBadge status="available" /><p className="text-sm text-ink-body mt-3 leading-relaxed">Shipped and usable: the interfaces, the package and Oxynet Desktop (preview).</p></Card>
           <Card><StatusBadge status="research" /><p className="text-sm text-ink-body mt-3 leading-relaxed">Running, and not yet shown to transport to a new population.</p></Card>
         </div>

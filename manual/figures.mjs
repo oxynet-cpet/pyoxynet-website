@@ -932,7 +932,7 @@ export function figLifecycle({ W = 670 } = {}) {
   return svg(W, H, 'Research, development and deployment as one cycle, with the product feeding the next research question',
     defs +
       stage(0, '01', 'Research', ['Cohorts and expert labels', 'Model training and evaluation', 'Manuscript and peer review']) +
-      stage(1, '02', 'Development', ['Gate, then promotion', 'Versioned, pinned models', 'Shipped to production']) +
+      stage(1, '02', 'Development', ['Measured, then promoted', 'Versioned, pinned models', 'Shipped to production']) +
       stage(2, '03', 'Deployment', ['API, MCP, Desktop, pyoxynet', 'Hosted or local', 'A product people use']) +
       back)
 }

@@ -36,7 +36,7 @@ export function mission() {
     ${caption(`Every point is one breath of one real test. On the left, the file as the cart exported it. In the middle, the same breaths placed into intensity domains with both thresholds located, ${api.vt.provenance.latency_ms.toFixed(0)} milliseconds of model time later. On the right, a ventilatory rhythm the file was never asked about.`, 'max-width:620px')}
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid ${L.line};display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
       ${[
-        ['Machine learning', 'Gradient-boosted trees and convolutional networks over the breath series, combined, with recurrent and transformer variants benchmarked against them.'],
+        ['Machine learning', 'Gradient-boosted trees and neural networks over the breath series, kept as reviewed versions in a registry that improve as the evidence does.'],
         ['Signal processing', 'Continuous wavelet analysis for the ventilatory rhythms, cross-channel coherence and phase for whether the trace can be believed.'],
         ['Learned representation', `Structure recovered without labels, and self-supervised pretraining in development. Named in full in ${xref('2.1')}.`],
       ].map(([h, b]) => `
@@ -76,7 +76,7 @@ export function today() {
     ${lead('Every Production and Available row can be used today. Research rows are marked as such, and the note says what is behind each one.')}
     <table style="width:100%;border-collapse:collapse">
       <tr>${th('Capability')}${th('Status')}${th('Note')}</tr>
-      ${row('VT1 and VT2 detection', 'production', 'Trees and networks combined. V̇O₂, V̇CO₂ and V̇E suffice')}
+      ${row('VT1 and VT2 detection', 'production', 'The best measured method answers. V̇O₂, V̇CO₂ and V̇E suffice')}
       ${row('Intensity domains', 'production', 'Bounded by the thresholds, drawn breath by breath in the browser')}
       ${row('Signal integrity checks', 'production', 'Cross-channel coherence and phase, sampling and clock analysis')}
       ${row('Derived CPET quantities', 'production', 'Peaks, O₂ pulse, ventilatory equivalent slope profile')}
@@ -140,7 +140,7 @@ export function aiEra() {
     ${h1('One engine, from the cart to the cloud', 'margin-bottom:14px')}
     <p style="font-size:17px;line-height:1.5;color:${L.strong};font-weight:500;margin:0 0 18px;max-width:620px">Oxynet goes in at any layer of the CPET pipeline: on the device and inside your own systems, with Oxynet Runner, custom work built with you; on your own computer once the test is exported, with Oxynet Desktop; and online, through the browser, REST or MCP.</p>
     ${figCollective()}
-    ${caption(`Breath by breath as the cart wrote it, stacked into channels, and read by models trained on ${CORPUS.tests}. With no model named, a committee of networks and gradient-boosted trees answers. The same recording on the same model version returns the same answer, and every response names the version.`, 'max-width:620px')}
+    ${caption(`Breath by breath as the cart wrote it, stacked into channels, and read by models trained on ${CORPUS.tests}. With no model named, the best measured method for the recording answers, usually a committee of Oxynet's models. The same recording on the same model version returns the same answer, and every response names the model and the version.`, 'max-width:620px')}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px">
       ${who('Humans', 'The browser', 'A clinician or a researcher opens a test and reads it. No integration, no build.', false, icons.human)}
       ${who('Software', 'REST and OpenAPI', 'Your product calls the engine and renders the result in your own interface.', false, icons.software)}
@@ -160,13 +160,13 @@ export function lifecycle() {
   const main = `
     ${eyebrow(`Part One ${SEP} 1.5`)}
     ${h1('Research, development, deployment', 'margin-bottom:14px')}
-    ${lead('Models are retrained as cohorts arrive, and promoted only when they pass on a cohort they never saw.')}
+    ${lead('Models are retrained as cohorts arrive, and measured against expert labels before the router relies on them.')}
     ${figLifecycle()}
     <div style="margin-top:20px;padding-top:18px;border-top:1px solid ${L.line}">
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
         ${[
           ['Research', 'Cohorts arrive from laboratories that do this work for its own sake. Experts label them. Models are trained and evaluated, and what is learned is written up and put through peer review, which is the part of the process we do not control.'],
-          ['Development', 'A model that clears the gate on a cohort it never saw is promoted, versioned and pinned, with the evaluation that let it through stored beside the weights.'],
+          ['Development', 'A model becomes a reviewed version in a registry, pinned and named with its version in every answer. Versions improve as the evidence does.'],
           ['Deployment', 'It answers on an endpoint, in a package, or inside a partner’s product. What it then cannot yet do is the next research question, and the cycle closes.'],
         ].map(([h, b]) => `
         <div>
@@ -180,7 +180,7 @@ export function lifecycle() {
       ${[
         [`${CORPUS.papers} peer-reviewed papers`, 'on the methods and their evaluation, the first in 2019 and the most recent in 2026.'],
         ['Four continents', 'Cohorts contributed by laboratories in Europe, North and South America and Oceania.'],
-        ['A gate before production', `Four criteria on a cohort the model never saw, set out in ${xref('2.3')}.`],
+        ['Measured, then relied on', `Against expert labels across centres, as set out in ${xref('2.3')}.`],
       ].map(([h, b]) => `
       <div>
         <p style="font-size:15.5px;font-weight:600;color:${L.strong};margin:0 0 3px">${h}</p>

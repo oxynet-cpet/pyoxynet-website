@@ -6,8 +6,9 @@ import { PEER_REVIEWED_COUNT } from '@/content/publications'
  *
  * Three statements, the visitor's own result first: what a single answer says
  * about itself, then the expert comparison in the papers, then what is still
- * beta. The general limits are said here once; the gate, the maturity tiers,
- * the papers and the open models are on /research, one click away. This
+ * beta. The general limits are said here once; how the models are measured,
+ * the maturity tiers, the papers and the open models are on /research, one
+ * click away. This
  * section replaced Validation, Publications and the pyoxynet package, whose
  * anchors land here.
  */

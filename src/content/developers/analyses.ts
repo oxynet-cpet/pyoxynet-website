@@ -28,8 +28,8 @@ export const CAPABILITIES: Capability[] = [
   {
     name: 'Ventilatory thresholds (VT1, VT2)',
     status: 'production',
-    what: 'The first and second ventilatory thresholds. With no model named, a committee answers: gradient-boosted trees (treebeard) and convolutional networks over the breath series, combined. When the committee cannot run, a single method answers, treebeard first.',
-    inputs: 'V̇O₂, V̇CO₂ and V̇E are enough: treebeard needs only those, so a file without end-tidal gases is still analysed. The networks also read PetO₂ and PetCO₂ where the file has them. The channels each method needs are checked before it runs.',
+    what: 'The first and second ventilatory thresholds. With no model named, Oxynet answers with its best measured method for the recording, usually a committee of its models; where that cannot run, a single method answers.',
+    inputs: 'V̇O₂, V̇CO₂ and V̇E are enough, so a file without end-tidal gases is still analysed; some models also read PetO₂ and PetCO₂ where the file has them. The channels each method needs are checked before it runs.',
     output: 'vt1_time_s, vt2_time_s, vt1_vo2_ml_min, vt2_vo2_ml_min, a confidence category (low or normal), and the method and version that answered, with provenance.selection saying why.',
     evidence: 'Agreement with expert labelling across cohorts that differ in population, protocol, ergometer and metabolimeter, in peer-reviewed work. The longest record of any capability. The routed method is the one with the best measured agreement on that kind of test, and the evidence travels in provenance.selection.',
     limits: 'Agreement with expert raters, not calibration against outcomes: no numeric confidence is returned. The confidence category is set by stated rules, such as a threshold placed at rest. A recording with no exercise, under 2 minutes of it, no incremental load or gas values that cannot be gas exchange is refused with the reason.',

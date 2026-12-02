@@ -246,7 +246,7 @@ export function deployment() {
         'your product\n ┌─────────────┐\n │   Oxynet    │\n │   engine    │\n └─────────────┘',
         'interpretation inside the product, available during the test rather than after it, no network at all',
         'the tightest coupling, and the longest conversation about versioning and support',
-        'Models are small convolutional networks and export to on-device runtimes. Real-time and edge deployment is a direction the architecture supports, and a joint scoping exercise, not a shipping product.', icons.device)}
+        'The models are small and export to on-device runtimes. Real-time and edge deployment is a direction the architecture supports, and a joint scoping exercise, not a shipping product.', icons.device)}
     </div>
     <div style="margin-top:20px">${callout(`Hosted and local run the same code, with models from the same registry, pinned per release and named in every result. What changes is where it runs and who operates it, so a partnership can start on the hosted API and move inward knowing which model answers at each step.`)}</div>`
 

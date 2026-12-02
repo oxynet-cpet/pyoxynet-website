@@ -4,7 +4,7 @@ import { Footer } from '@/components/layout/footer'
 import { UsageTabs } from '@/components/sections/usage-tabs'
 import { Badge } from '@/components/ui/badge'
 import { CODE_EXAMPLES } from '@/content/code-examples'
-import { GATE, MATURITY, NOT, type MaturityTone } from '@/content/evidence'
+import { MATURITY, NOT, type MaturityTone } from '@/content/evidence'
 import { PEER_REVIEWED_COUNT, PUBLICATIONS } from '@/content/publications'
 import { highlight } from '@/lib/shiki'
 import type { PublicationType } from '@/types'
@@ -22,8 +22,10 @@ export const metadata: Metadata = {
  * readers who want all of it, and the landing page now keeps three lines.
  *
  * Every heading is a reader's need in their own voice, like the landing page's.
- * The gate, the maturity states and "What Oxynet is not" come from
- * `content/evidence.ts`, which the manual's Part Four agrees with. An async
+ * The maturity states and "What Oxynet is not" come from `content/evidence.ts`,
+ * which the manual's Part Four agrees with. The models are described
+ * generically, never their members, versions or criteria (founder, 2026-12-02:
+ * "this is evolving rapidly"). An async
  * Server Component, so Shiki renders here and never ships to the client.
  */
 
@@ -83,22 +85,16 @@ export default async function ResearchPage() {
               <p>
                 Threshold detection is evaluated against expert labelling across cohorts that differ
                 in population, protocol, ergometer and metabolimeter, documented across{' '}
-                {PEER_REVIEWED_COUNT()} peer-reviewed papers. Agreement with an expert is the floor a
-                model has to clear.
+                {PEER_REVIEWED_COUNT()} peer-reviewed papers. Agreement with an expert is what a
+                model is measured by.
               </p>
               <p>
-                No general model goes into production without clearing all four criteria below, on a
-                cohort it never saw, on both the time axis and the oxygen uptake axis.
+                Oxynet&apos;s models are reviewed versions kept in a registry, and they improve as
+                the evidence does. Every model the service runs is measured against expert labels
+                across centres before the router relies on it, and every answer names the model and
+                the version that produced it.
               </p>
             </Prose>
-            <dl className="mt-6 max-w-md divide-y divide-hairline border-y border-hairline">
-              {GATE.map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="text-sm text-ink-body">{k}</dt>
-                  <dd className="font-mono text-sm tabular-nums text-ink-strong">{v}</dd>
-                </div>
-              ))}
-            </dl>
           </Section>
 
           <Section id="maturity" title="What is solid and what is still beta?">

@@ -10,7 +10,7 @@ export const MATURITY: Record<Maturity, { label: string; meaning: string; classN
   production: {
     label: 'Production',
     meaning:
-      'Answering on the live API, with the evaluation that let each model ship stored beside it.',
+      'Answering on the live API, with every model measured against expert labels before the router relies on it.',
     className: 'text-accent border-accent/35 bg-accent/10',
   },
   available: {

@@ -40,7 +40,7 @@ const LAB_MODEL = [
   },
   {
     k: 'Gate',
-    body: 'Evaluated against your experts’ labels on the same four criteria every model clears, bias and correlation on V̇O₂ and on time. It ships only if it passes.',
+    body: 'Evaluated against your experts’ labels, for bias and correlation on V̇O₂ and on time. It ships only if it passes.',
   },
   {
     k: 'Serve',
