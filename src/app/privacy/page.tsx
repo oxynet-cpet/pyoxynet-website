@@ -128,8 +128,10 @@ export default function PrivacyPage() {
             <strong>Free keys.</strong> When you sign in with Google or GitHub to get a free key, we
             receive and keep the email address they confirm and an account identifier, together with
             the date you accepted the terms and which version, your key&apos;s limits and expiry date,
-            and a one-way fingerprint of the key. The key itself is never stored, which is why it is
-            shown to you only once. We use your email address only to keep to one free key per
+            and a one-way fingerprint of the key. When a key replaces an earlier one, or follows one
+            that expired, its record also keeps the earlier keys&apos; fingerprints and the date you
+            first signed up, so that our usage counts treat you as one person. The key itself is
+            never stored, which is why it is shown to you only once. We use your email address only to keep to one free key per
             person, to stop abuse, and for service or security notices about your key. Never for
             marketing.
           </p>
