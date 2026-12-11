@@ -24,7 +24,7 @@ const PATHS = [
     label: 'Python',
     href: '/developers/python',
     who: 'Researchers, analysts, scientific workflows.',
-    body: 'Call the hosted engine from Python over plain HTTP. The open-source pyoxynet package covers local research inference separately.',
+    body: 'Call the hosted engine from Python over plain HTTP. The open-source pyoxynet package covers local research inference separately, and so does the oxynet package for R.',
     status: 'available' as const,
   },
   {

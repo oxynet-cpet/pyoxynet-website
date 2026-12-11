@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { statSync } from 'node:fs'
 import path from 'node:path'
 import { DocHeader, Section, Prose, Callout, NextSteps } from '@/components/developers/doc'
-import { LINKS, PYOXYNET } from '@/content/developers/meta'
+import { LINKS, OXYNET_R, PYOXYNET } from '@/content/developers/meta'
 import { cn } from '@/lib/utils'
 
 export const metadata: Metadata = {
@@ -87,6 +87,7 @@ export default function DownloadsPage() {
   const pkg: Item[] = [
     { name: 'pyoxynet on PyPI', href: LINKS.pypi, meta: `v${PYOXYNET.version} · Python ${PYOXYNET.python} · ${PYOXYNET.license}`, body: 'Open-source local research inference and synthetic CPET generation. Not a client for the hosted API.' },
     { name: 'pyoxynet on GitHub', href: LINKS.pyoxynetRepo, meta: 'source', body: 'The package source and its README.' },
+    { name: 'oxynet for R on GitHub', href: LINKS.oxynetRRepo, meta: `v${OXYNET_R.version} · R ${OXYNET_R.r} · ${OXYNET_R.license}`, body: 'The research models of pyoxynet in R, with the same thresholds. Not a client for the hosted API.' },
   ]
 
   return (

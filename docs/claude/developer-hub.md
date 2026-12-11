@@ -4,7 +4,7 @@ Moved verbatim from CLAUDE.md on 2026-11-23, which now keeps a briefing and poin
 
 ## The developer and partner hub (`/developers`)
 
-Self-service technical onboarding: overview, quick start, API v1 reference, Python, MCP,
+Self-service technical onboarding: overview, quick start, API v1 reference, Python, R, MCP,
 formats, analysis catalogue, outputs, data handling, integration patterns, downloads,
 partner onboarding. Docs-style layout in `src/app/developers/layout.tsx`, primitives in
 `src/components/developers/doc.tsx`, content in `src/content/developers/`. The sidebar,

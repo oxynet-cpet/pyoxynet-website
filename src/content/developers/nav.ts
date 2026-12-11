@@ -19,6 +19,7 @@ export const DEV_NAV: { group: string; items: DevNavItem[] }[] = [
     items: [
       { href: '/developers/api/v1', label: 'REST API (v1)' },
       { href: '/developers/python', label: 'Python' },
+      { href: '/developers/r', label: 'R' },
       { href: '/developers/mcp', label: 'MCP and AI agents' },
     ],
   },

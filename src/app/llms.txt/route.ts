@@ -93,6 +93,7 @@ The evidence in full (how the models were checked, what is mature and what is be
 ## Optional
 
 - [Python package (pyoxynet)](${LINKS.pypi}): the open-source research package. It is separate from the hosted API.
+- [R package (oxynet)](${LINKS.oxynetRRepo}): the same open research models in R. It is separate from the hosted API.
 - [User manual (PDF)](${SITE}${LINKS.manual})
 - [Integration](${SITE}/integration): Oxynet inside a data pipeline or a product.
 - [Demo](${SITE}/demo)
