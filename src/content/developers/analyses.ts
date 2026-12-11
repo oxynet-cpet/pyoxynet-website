@@ -123,6 +123,7 @@ export const INTERFACES: { name: string; status: Maturity | 'arrangement'; note:
   { name: 'OpenAPI 3.0 schema', status: 'available', note: 'Public, for client generation and agent actions.' },
   { name: 'Web application', status: 'available', note: 'app.oxynet.net, for results without building anything.' },
   { name: 'Python package (pyoxynet)', status: 'available', note: 'Open source, local research inference. Not a client for the API.' },
+  { name: 'R package (oxynet)', status: 'available', note: 'Open source, the research models of pyoxynet in R. Not a client for the API.' },
   { name: 'Oxynet Desktop', status: 'available', note: 'Offline on one computer, one licence per computer. Preview; licences on request.' },
   { name: 'Oxynet Runner', status: 'arrangement', note: 'The engine on your own infrastructure: inside your vendor software or data system, such as REDCap, or embedded on the device. Scoped per partner, not a self-service product.' },
 ]

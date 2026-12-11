@@ -147,7 +147,7 @@ export default function PythonPage() {
             ['Install', <code key="i">pip install pyoxynet</code>],
             ['Version', `${PYOXYNET.version} on PyPI`],
             ['Python', `${PYOXYNET.python}; Windows, Linux, macOS (Apple silicon)`],
-            ['Models', 'CNN (default, evaluated in Keir et al., Sports Medicine 2026) and LSTM; frozen'],
+            ['Models', 'CNN (default, the open version of the one in Keir et al., Sports Medicine 2026) and LSTM; frozen'],
             ['Licence', PYOXYNET.license],
             ['Source', <a key="s" href={LINKS.pyoxynetRepo} className="text-accent hover:underline">github.com/oxynet-cpet/pyoxynet</a>],
             ['Documentation', <a key="d" href={LINKS.pyoxynetDocs} className="text-accent hover:underline">pyoxynet.readthedocs.io</a>],
@@ -163,6 +163,10 @@ export default function PythonPage() {
         </Prose>
         <CodeBlock code={LOCAL} lang="python" filename="from the pyoxynet README" copy />
         <Prose className="mt-5">
+          <p>
+            Working in R? The <code>oxynet</code> package runs the same two models and gives the
+            same thresholds: <Link href="/developers/r">Oxynet from R</Link>.
+          </p>
           <p>
             To run the production analyses locally rather than through the hosted API, Oxynet
             Desktop works offline on one computer (preview, one licence per computer). A local

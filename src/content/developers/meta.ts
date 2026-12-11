@@ -11,8 +11,8 @@ import results from '../../../manual/data/api-results.json'
 
 export const DOCS = {
   /** Bump when a page changes in a way an integrator would care about. */
-  version: '1.9',
-  updated: '2026-12-02',
+  version: '1.10',
+  updated: '2026-12-11',
   /** The only API version that exists. Matches `info.version` in the OpenAPI schema. */
   apiVersion: 'v1',
 } as const
@@ -30,6 +30,14 @@ export const RECORDED = {
 export const PYOXYNET = {
   version: '1.1.0',
   python: '3.10 to 3.14',
+  license: 'MIT',
+} as const
+
+/** The R package `oxynet`, on GitHub (R allows no hyphen in a package name, the repository is
+ *  oxynet-r). The orchestration repo's align.py compares the version with the repository's. */
+export const OXYNET_R = {
+  version: '0.1.0',
+  r: '3.5 or later',
   license: 'MIT',
 } as const
 
@@ -55,6 +63,7 @@ export const LINKS = {
   pypi: 'https://pypi.org/project/pyoxynet/',
   pyoxynetDocs: 'https://pyoxynet.readthedocs.io/en/latest/index.html',
   pyoxynetRepo: 'https://github.com/oxynet-cpet/pyoxynet',
+  oxynetRRepo: 'https://github.com/oxynet-cpet/oxynet-r',
 } as const
 
 /**

@@ -152,15 +152,18 @@ export default async function ResearchPage() {
           <Section id="open-models" title="Can I run the models from the papers myself?">
             <Prose>
               <p>
-                Yes. The pyoxynet package has the models from the papers, open source: two frozen
-                inference models (the CNN evaluated in <em>Sports Medicine</em> (2026), and an LSTM)
-                that read V̇O₂, V̇CO₂, V̇E, PetO₂ and PetCO₂ and place VT1 and VT2, and a generator
-                that makes synthetic CPET tests for research and validation, from a conditional GAN.
+                Yes, in Python or in R. The pyoxynet package has the open models behind the papers:
+                two frozen inference models (the open version of the CNN in{' '}
+                <em>Sports Medicine</em> (2026), and an LSTM) that read V̇O₂, V̇CO₂, V̇E, PetO₂ and
+                PetCO₂ and place VT1 and VT2, and a generator that makes synthetic CPET tests for
+                research and validation, from a conditional GAN. In R, the{' '}
+                <a href="/developers/r">oxynet package</a> runs the same two inference models and
+                gives the same thresholds.
               </p>
               <p>
                 They were trained with <a href="https://keras.io/" target="_blank" rel="noopener noreferrer">Keras</a> and{' '}
                 <a href="https://www.tensorflow.org/" target="_blank" rel="noopener noreferrer">TensorFlow</a>{' '}
-                and run with LiteRT, so the package needs neither. It runs on Python{' '}
+                and run with LiteRT, so pyoxynet needs neither. It runs on Python{' '}
                 <strong>3.10 to 3.14</strong> on Windows, Linux and macOS (Apple silicon), and puts
                 second-by-second, breath-by-breath and averaged data on a one-second grid itself.
               </p>
@@ -187,6 +190,9 @@ export default async function ResearchPage() {
               </a>
               <a href="https://github.com/oxynet-cpet/pyoxynet" target="_blank" rel="noopener noreferrer" className={LINK}>
                 GitHub →
+              </a>
+              <a href="/developers/r" className={LINK}>
+                In R →
               </a>
             </div>
           </Section>

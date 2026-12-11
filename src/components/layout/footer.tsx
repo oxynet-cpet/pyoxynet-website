@@ -42,6 +42,7 @@ export function Footer() {
                 { label: 'Python package (PyPI)', href: 'https://pypi.org/project/pyoxynet/' },
                 { label: 'pyoxynet docs', href: 'https://pyoxynet.readthedocs.io/en/latest/index.html' },
                 { label: 'GitHub repository', href: 'https://github.com/oxynet-cpet/pyoxynet' },
+                { label: 'R package', href: '/developers/r' },
               ].map((link) => (
                 <li key={link.label}>
                   <a
