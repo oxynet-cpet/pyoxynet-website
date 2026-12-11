@@ -147,7 +147,7 @@ export default function PartnersPage() {
             Hosted and local run the same code, with models from the same registry, pinned per
             release and named in every result. A partnership can start on the hosted API and move
             inward knowing which model answers at each step. For a Desktop licence,{' '}
-            <a href={MAILTO.desktop}>write with your name and lab</a>.
+            <a href={MAILTO.desktop}>write to us</a>.
           </p>
         </Prose>
       </Section>

@@ -86,7 +86,22 @@ export const MAILTO = {
   ),
   partnership: mailto('Oxynet partnership enquiry'),
   local: mailto('Oxynet local or embedded deployment'),
-  desktop: mailto('Oxynet Desktop licence', 'Name and lab:\nWindows or Mac:\n'),
+  // Desktop takes two emails. The first, from any public page, tells us who is writing and
+  // whether their cart's export reads in the browser (app.oxynet.net, no account), before they
+  // have the application. The second, from the unlisted /desktop-preview page, carries each
+  // computer's code once the application is installed. Both end with room for anything else.
+  desktop: mailto(
+    'Oxynet Desktop licence',
+    'Name:\nRole:\nOrganisation and website:\nMetabolic cart and software (with version):\n' +
+      'Did one anonymised export read at app.oxynet.net? (yes / no / not tried yet):\n' +
+      'What you will use it for:\nComputers (how many, Windows or Mac):\n\n' +
+      'Anything else you would like to tell us:\n'
+  ),
+  desktopCodes: mailto(
+    'Oxynet Desktop licence',
+    "Name and organisation:\nThis computer's code (one line per computer, saying which is which):\n\n" +
+      'Anything else you would like to tell us:\n'
+  ),
   runner: mailto(
     'Oxynet Runner',
     'Where CPET tests are stored today (REDCap, a database, a shared folder):\nCart and software:\nWhy the data cannot leave the network:\n'

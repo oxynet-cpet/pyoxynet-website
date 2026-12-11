@@ -8,7 +8,7 @@ import {
   InstallSteps,
 } from '@/components/desktop/desktop-downloads'
 import { Footer } from '@/components/layout/footer'
-import { CONTACT_EMAIL } from '@/content/developers/meta'
+import { CONTACT_EMAIL, MAILTO } from '@/content/developers/meta'
 import {
   getDesktopRelease,
   publishedOn,
@@ -33,10 +33,6 @@ export const metadata: Metadata = {
   description: 'CPET analysis on your own computer, offline. Research software in preview.',
   robots: { index: false, follow: false },
 }
-
-const LICENCE_REQUEST =
-  `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Oxynet Desktop licence')}` +
-  `&body=${encodeURIComponent("Name and lab:\nThis computer's code:\n")}`
 
 const CHECKSUM_ORDER: InstallerKind[] = ['windows', 'msi', 'mac']
 
@@ -113,13 +109,13 @@ export default async function DesktopPreviewPage() {
               <li>
                 On the licence screen, press <strong>Copy</strong> beside this computer&apos;s code.
               </li>
-              <li>Send us the code, with your name and lab.</li>
+              <li>Send us the code, with your name and organisation.</li>
               <li>
                 We reply with a file. Press <strong>Install licence file</strong> and choose it.
               </li>
             </DesktopSteps>
             <a
-              href={LICENCE_REQUEST}
+              href={MAILTO.desktopCodes}
               className="mt-6 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink-strong hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
               <Mail className="h-4 w-4" strokeWidth={1.75} aria-hidden />
