@@ -10,7 +10,7 @@ const DESCRIPTION =
   'signals into structured physiological measurements: ventilatory thresholds, ' +
   'intensity domains, substrate use, oscillation analysis and signal integrity, ' +
   'over an API that ' +
-  'clinical systems, research pipelines and AI agents can call directly.'
+  'lab software, research pipelines and AI agents can call directly.'
 
 export const metadata: Metadata = {
   title: TITLE,

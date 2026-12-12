@@ -22,7 +22,7 @@ const POINTS: { lead: string; body: React.ReactNode }[] = [
     body: (
       <>
         Against expert labelling across cohorts that differ in population, protocol, ergometer
-        and metabolimeter, in {PEER_REVIEWED_COUNT()} peer-reviewed papers.
+        and metabolimeter. The work is published in {PEER_REVIEWED_COUNT()} peer-reviewed papers.
       </>
     ),
   },

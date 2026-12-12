@@ -45,7 +45,8 @@ export default function TermsPage() {
         <Prose>
           <p>
             Oxynet measures: it returns ventilatory thresholds, substrate use, oscillatory
-            ventilation and signal-quality checks computed by validated models. It is research
+            ventilation and signal-quality checks computed by models measured against
+            expert-labelled tests. It is research
             software. <strong>Its results are not a diagnosis and must not be used to make medical
             decisions about a person.</strong>
           </p>
@@ -81,7 +82,7 @@ export default function TermsPage() {
             from an export before you upload it. Upload only data you have the right to share.
           </p>
           <p>
-            Clinical use with patient data needs a written data processing agreement with us.{' '}
+            Uploading data that identifies a person needs a written data processing agreement with us.{' '}
             <a href={`mailto:${PROVIDER.email}?subject=${encodeURIComponent('Oxynet data processing agreement')}`}>
               Ask us
             </a>
@@ -128,8 +129,9 @@ export default function TermsPage() {
       <Section id="ip" title="7. What belongs to whom">
         <Prose>
           <p>
-            Your data stays yours. Oxynet&apos;s software, models and documentation stay ours. You may
-            use the results you obtain in your own research and products. When you publish them,
+            Your data stays yours. We and our licensors keep all rights in Oxynet, including its
+            software, models and documentation: these terms give you only the rights they state. You
+            may use the results you obtain in your own research and products. When you publish them,
             please cite Oxynet&apos;s publications.
           </p>
         </Prose>

@@ -25,8 +25,8 @@ export const PROVIDER = {
 } as const
 
 /** Matches TERMS_VERSION in oxynet-core (ui/src/lib/signup.ts, oxynet/api/freekeys.py). */
-export const TERMS_VERSION = '2026-10-19'
-export const LEGAL_UPDATED = '19 October 2026'
+export const TERMS_VERSION = '2026-12-12'
+export const LEGAL_UPDATED = '12 December 2026'
 
 /** Log lines are deleted after this many days (CloudWatch retention, set 2026-10-19). */
 export const LOG_RETENTION_DAYS = 30

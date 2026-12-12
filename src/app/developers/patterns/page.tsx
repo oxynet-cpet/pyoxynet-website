@@ -18,9 +18,9 @@ const PATTERNS = [
       { label: 'Clinical software', sub: 'exports the test' },
       { label: 'Oxynet API', accent: true },
       { label: 'Structured physiology', sub: 'with provenance', accent: true },
-      { label: 'Clinical workflow / report' },
+      { label: 'Lab workflow / report' },
     ],
-    body: 'The software already holds the export. It posts the file as a test completes, stores the envelopes beside the record, and prints notes verbatim in the report. The clinician reads and signs; the measurement is consistent from test to test.',
+    body: 'The software already holds the export. It posts the file as a test completes, stores the envelopes beside the record, and prints notes verbatim in the report. The physiologist reads and signs; the measurement is consistent from test to test.',
   },
   {
     id: 'research',

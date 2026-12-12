@@ -283,7 +283,7 @@ export function governance() {
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:8px">
         <div>
           <p style="font-size:13.5px;line-height:1.6;margin:0 0 9px">Uploaded bytes are parsed and discarded. They are never written to storage. What persists is the parsed record, deleted after ${lim.retention_hours} hours unless the caller asks for longer.</p>
-          <p style="font-size:13.5px;line-height:1.6;margin:0">Nothing a customer uploads enters the training corpus. Research cohorts that do are pseudonymised at the point they are emitted, before they reach it.</p>
+          <p style="font-size:13.5px;line-height:1.6;margin:0">Nothing a customer uploads enters the training corpus. Names in a research cohort’s files are replaced by codes before its records reach it.</p>
         </div>
         <div>
           <p style="font-size:13.5px;line-height:1.6;margin:0 0 9px">Option B on the previous page exists for environments where identifiable data must not leave the institution at all.</p>

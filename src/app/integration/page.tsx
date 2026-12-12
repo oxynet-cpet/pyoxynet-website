@@ -7,6 +7,7 @@ import { GradientText } from '@/components/shared/gradient-text'
 import { Button } from '@/components/ui/button'
 import { VENDOR_FORMATS } from '@/content/facts'
 import { IntegrationExample } from '@/components/shared/integration-example'
+import { PROVIDER } from '@/content/legal'
 
 export const metadata: Metadata = {
   title: 'Integration | Oxynet',
@@ -460,7 +461,7 @@ function DataFlowSection() {
                 API documentation
               </a>{' '}
               lists every endpoint and the {VENDOR_FORMATS} vendor formats detected automatically. Oxynet&apos;s
-              outputs are not intended to replace clinical review. They provide a consistent,
+              outputs are measurements for research, not a diagnosis. They provide a consistent,
               reproducible measurement baseline.
             </p>
           </div>
@@ -532,7 +533,7 @@ function PartnersSection() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" asChild>
                 <a
-                  href="mailto:andrea.zignoli@unitn.it?subject=CPET%20Pipeline%20Integration%20Enquiry"
+                  href={`mailto:${PROVIDER.email}?subject=CPET%20Pipeline%20Integration%20Enquiry`}
                 >
                   Discuss an integration
                 </a>

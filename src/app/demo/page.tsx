@@ -5,6 +5,7 @@ import { GradientText } from '@/components/shared/gradient-text'
 import { SectionWrapper } from '@/components/shared/section-wrapper'
 import { Button } from '@/components/ui/button'
 import { mcpDemo } from '@/content/demos'
+import { PROVIDER } from '@/content/legal'
 
 const APP_URL = 'https://app.oxynet.net'
 
@@ -91,7 +92,7 @@ export default function DemoPage() {
                   </a>
                 </Button>
                 <Button size="lg" variant="outline" asChild>
-                  <a href="mailto:andrea.zignoli@unitn.it?subject=Oxynet%20MCP">
+                  <a href={`mailto:${PROVIDER.email}?subject=Oxynet%20MCP`}>
                     Talk to us
                   </a>
                 </Button>

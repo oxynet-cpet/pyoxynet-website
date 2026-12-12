@@ -32,7 +32,7 @@ curl -s -H "X-API-Key: $OXYNET_API_KEY" -H 'Content-Type: application/json' \\
 
 const BUILD = [
   {
-    who: 'Clinical application',
+    who: 'Lab application',
     how: 'Store the envelope beside the test. Show findings, print notes verbatim in the report, keep provenance for audit.',
   },
   {
@@ -49,7 +49,7 @@ const BUILD = [
   },
   {
     who: 'Exercise physiology workflow',
-    how: 'Thresholds in time and in V̇O₂, substrate use against %V̇O₂peak (or watts when a load channel exists), for prescription tools downstream.',
+    how: 'Thresholds in time and in V̇O₂, substrate use against %V̇O₂peak (or watts when a load channel exists), for training-zone tools downstream.',
   },
 ]
 
@@ -73,8 +73,8 @@ export default function QuickStartPage() {
             <code>X-API-Key</code> header. <strong>A free key takes a minute</strong>: sign in with
             Google or GitHub at app.oxynet.net/signup and it is shown to you once, with the one
             command that saves it for your system. Free keys are for research and testing with
-            de-identified data, with a monthly limit stated on that page. For more, or for clinical
-            use under a data processing agreement, request a key for your organisation.
+            de-identified data, with a monthly limit stated on that page. For more, or for data that
+            identifies a person, under a data processing agreement, request a key for your organisation.
           </p>
           <p>
             A key starts with <code>sk_live_</code> and grants specific analyses, so the first call

@@ -1,5 +1,6 @@
 import { Separator } from '@/components/ui/separator'
 import { DuckMark } from '@/components/shared/duck-mark'
+import { PROVIDER } from '@/content/legal'
 
 export function Footer() {
   return (
@@ -89,7 +90,8 @@ export function Footer() {
 
         <div className="space-y-4">
           <div className="text-xs text-ink-faint leading-relaxed max-w-3xl">
-            <strong className="text-ink-subtle">Disclaimer:</strong> All content on this website, including text,
+            <strong className="text-ink-subtle">Disclaimer:</strong> Oxynet is research software, not a medical
+            device. All content on this website, including text,
             images, and other materials, is provided for informational purposes only. The information and
             software tools provided here are not substitutes for professional medical advice, diagnosis, or
             treatment. Always consult your physician or other qualified healthcare provider with any questions
@@ -99,25 +101,7 @@ export function Footer() {
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-ink-faint">
             <p>
-              © {new Date().getFullYear()} Oxynet. Header photo by{' '}
-              <a
-                href="https://unsplash.com/@pawel_czerwinski"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-ink-body underline"
-              >
-                Pawel Czerwinski
-              </a>{' '}
-              on{' '}
-              <a
-                href="https://unsplash.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-ink-body underline"
-              >
-                Unsplash
-              </a>
-              .
+              © {new Date().getFullYear()} {PROVIDER.name}.
             </p>
             <p className="text-ink-faint flex items-center gap-4">
               <a href="/terms" className="hover:text-ink-body underline">Terms of use</a>

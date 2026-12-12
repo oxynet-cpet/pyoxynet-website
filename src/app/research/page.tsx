@@ -84,7 +84,7 @@ export default async function ResearchPage() {
             <Prose>
               <p>
                 Threshold detection is evaluated against expert labelling across cohorts that differ
-                in population, protocol, ergometer and metabolimeter, documented across{' '}
+                in population, protocol, ergometer and metabolimeter. The work is published in{' '}
                 {PEER_REVIEWED_COUNT()} peer-reviewed papers. Agreement with an expert is what a
                 model is measured by.
               </p>

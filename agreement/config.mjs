@@ -7,8 +7,8 @@
  * repository: they name institutions and terms, and belong in oxynet-company.
  */
 
-export const VERSION = '1.7'
-export const DATE = 'November 2026'
+export const VERSION = '1.8'
+export const DATE = 'December 2026'
 
 export const TITLE = 'Data Transfer Agreement'
 
@@ -65,6 +65,7 @@ export const OUTPUT = {
 }
 
 export const CHANGELOG = [
+  ['1.8', 'December 2026', '1.4 offers two Recipients: the operator of Oxynet, or another legal entity named in writing. A collaboration run through a university has its own agreement.'],
   ['1.7', 'November 2026', 'Checked against the service as built in November. The Recipient is named as the site\u2019s terms name the provider (self-employed, Verona) and 9.5 offers the courts of Verona. 4.2: an uploaded file passes through a temporary file, never storage. 4.6: a record is kept 24 hours by default and up to 7 days on request. 4.8 and Annex C list every count and log line the service keeps, and for how long. Annex C: automatic expiry of old versions, models loaded on first use, the corpus in the same bucket under separate folders, the service\u2019s working copy. Cross-references in 2.4, 6.1 and Annex C corrected. Tier 1 no longer promises what its options allow; the kept options in 4.3 are marked Tier 2 and 3 and the corpus option in 4.6 Tier 3 only.'],
   ['1.6', 'September 2026', 'Retention folded into Section 4, so one section now covers the whole life of the Data, and the sections after it renumbered. 4.3 states that it prevails over model development, and Section 5 states what it reaches, so the two cannot contradict each other.'],
   ['1.5', 'September 2026', 'Roles and legal basis removed; everything after it renumbered, so there is no gap. Transfer rebuilt as the chain it actually is: a cloud-drive link the Recipient downloads, then Oxynet storage, then training, with what is kept at analysis time as its own choice (nothing kept, kept without labels, kept with labels). Retention now covers every copy and states what persists regardless. Publication gains the Recipient publishing with the Provider cited as the source of the data and the expert labelling. Pre-submission review, the liability cap and the spare annexes removed.'],

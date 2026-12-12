@@ -40,7 +40,7 @@ export function WhatItAddsSection() {
             <p className="text-ink-body text-lg leading-relaxed">
               Context, on the graph you already read. Every breath is placed in its intensity
               domain, worked out the same way whoever reads the test and whichever cart recorded it.
-              Oxynet measures; the reading stays with the clinician.
+              Oxynet measures; the reading stays with you.
             </p>
           </div>
         </SectionWrapper>

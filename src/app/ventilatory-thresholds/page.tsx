@@ -32,7 +32,7 @@ const QUESTIONS: [string, React.ReactNode][] = [
     <>
       The browser needs no account. Assistants and code need an API key, and a{' '}
       <a href={LINKS.signup}>free key</a> takes a minute, with a monthly limit stated on the sign-up page.
-      For more, or for clinical use under a data processing agreement,{' '}
+      For more, or for data that identifies a person, under a data processing agreement,{' '}
       <a href={MAILTO.key}>ask for an organisation key</a>.
     </>,
   ],

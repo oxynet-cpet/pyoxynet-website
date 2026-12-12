@@ -179,7 +179,7 @@ export function lifecycle() {
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px;padding-top:16px;border-top:1px solid ${L.line}">
       ${[
         [`${CORPUS.papers} peer-reviewed papers`, 'on the methods and their evaluation, the first in 2019 and the most recent in 2026.'],
-        ['Four continents', 'Cohorts contributed by laboratories in Europe, North and South America and Oceania.'],
+        ['Many laboratories', 'Cohorts that differ in population, protocol, ergometer and metabolimeter.'],
         ['Measured, then relied on', `Against expert labels across centres, as set out in ${xref('2.3')}.`],
       ].map(([h, b]) => `
       <div>

@@ -51,13 +51,12 @@ export default function DataHandlingPage() {
         <Prose>
           <p>
             Nothing a customer uploads enters the training corpus. There is no path from the
-            service’s storage into it: the corpus is built only from files supplied for research
-            and loaded by hand.
+            service’s storage into it: the corpus is loaded by hand.
           </p>
           <p>
-            Research cohorts shared under a data transfer agreement are pseudonymised before they
-            enter the corpus, and what a contributed dataset may then be used for is chosen in that
-            agreement, use by use: evaluation only, representation learning without labels,
+            Names in a cohort’s files are replaced by codes before its records enter the corpus, and
+            what a dataset shared under a data transfer agreement may then be used for is chosen in
+            that agreement, use by use: evaluation only, representation learning without labels,
             supervised training, generative models, or nothing at all.
           </p>
         </Prose>
