@@ -36,7 +36,7 @@ const LAB_MODEL = [
   },
   {
     k: 'Fine-tune',
-    body: 'Training starts from the model pretrained on every contributing lab. Its encoder is kept, and the layers that place the thresholds are retrained on your recordings.',
+    body: 'Training starts from the model pretrained on the full corpus. Its encoder is kept, and the layers that place the thresholds are retrained on your recordings.',
   },
   {
     k: 'Gate',

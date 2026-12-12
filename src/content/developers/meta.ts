@@ -8,6 +8,7 @@
  */
 
 import results from '../../../manual/data/api-results.json'
+import { PROVIDER } from '../legal'
 
 export const DOCS = {
   /** Bump when a page changes in a way an integrator would care about. */
@@ -70,7 +71,7 @@ export const LINKS = {
  * One address for everything commercial or access-related, the one the manual
  * prints. Subjects are pre-filled so a request arrives already sorted.
  */
-export const CONTACT_EMAIL = 'andrea.zignoli@unitn.it'
+export const CONTACT_EMAIL = PROVIDER.email
 
 const mailto = (subject: string, body = '') =>
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`

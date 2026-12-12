@@ -87,8 +87,8 @@ export default function PrivacyPage() {
             requested. On a free key you must upload only de-identified data (see the{' '}
             <Link href="/terms">terms</Link>). Where a recording still relates to an identifiable
             person, you are responsible for having a lawful basis to share it with us, and we process
-            it only to return your results. Clinical use of patient data needs a written data
-            processing agreement with us.
+            it only to return your results. Uploading data that identifies a person needs a written
+            data processing agreement with us.
           </p>
         </Prose>
       </Section>

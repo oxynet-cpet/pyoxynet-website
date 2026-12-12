@@ -160,7 +160,6 @@ export function parties() {
       ${opt('1.3', 'public', 'Public body', g('1.3'))}`, { cols: 3 })}
     ${item('1.4', 'Recipient (on behalf of Oxynet)', 'one', `
       ${opt('1.4', 'individual', `${RECIPIENT_CONTACT.name}, ${RECIPIENT_CONTACT.form} (VAT ${RECIPIENT_CONTACT.vat}, ${RECIPIENT_CONTACT.city}), as operator of Oxynet until an Oxynet legal entity is established (see 8.3)`, g('1.4'))}
-      ${opt('1.4', 'university', 'University of Trento, department:', { ...g('1.4'), other: true, otherW: 200, note: 'For research collaborations run through the university.' })}
       ${opt('1.4', 'entity', 'Other legal entity:', { ...g('1.4'), other: true, otherW: 260 })}`)}
     ${item('1.5', 'Contact points', 'fill', `
       <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:22px">

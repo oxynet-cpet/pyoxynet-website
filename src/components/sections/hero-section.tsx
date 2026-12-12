@@ -83,7 +83,7 @@ export function HeroSection() {
         >
           Oxynet extracts physiological structure from cardiopulmonary exercise test signals and
           returns it as structured measurements, consistent across protocols, populations and
-          devices: online for people, clinical software and AI agents, offline on your own computer,
+          devices: online for people, lab software and AI agents, offline on your own computer,
           and inside your own systems as custom work.
         </motion.p>
 

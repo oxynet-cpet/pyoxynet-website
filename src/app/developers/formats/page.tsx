@@ -97,8 +97,8 @@ export default function FormatsPage() {
         </Callout>
         <Callout tone="todo" className="mt-5">
           <p>
-            A downloadable example export per vendor. Real exports are health data and none is
-            cleared for publication; the synthetic samples are the only files offered.
+            A downloadable example export per vendor. The example files offered here are
+            synthetic.
           </p>
         </Callout>
       </Section>

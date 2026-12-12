@@ -46,7 +46,7 @@ const BODY = `# Oxynet
 > raw export of a metabolic cart (${VENDOR_FORMATS} file formats, detected automatically) and
 > returns ventilatory thresholds (VT1 and VT2), substrate use (fat and carbohydrate
 > oxidation, FATMAX), exercise oscillatory ventilation and derived CPET quantities as
-> structured, versioned JSON. Research software, not a diagnostic device.
+> structured, versioned JSON. Research software, not a medical device.
 
 Online, Oxynet is reached three ways: a REST API, a remote MCP server for AI assistants, and
 the web app at ${LINKS.app}. All three use the same file parsers.

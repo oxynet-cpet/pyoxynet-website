@@ -59,7 +59,7 @@ export function whatItIsNot() {
 
     <div style="margin-top:20px;padding-top:16px;border-top:1px solid ${L.line}">
       <h3 style="margin-bottom:8px">Current status</h3>
-      <p style="font-size:13.5px;line-height:1.6;margin:0">Oxynet is operated by ${CONTACT.name} as an independent technology platform. The computational engine, the models, the software interfaces and the research record are established and in use. Commercial incorporation and partnership structures are under development, and this document is not an offer of securities or a solicitation to invest.</p>
+      <p style="font-size:13.5px;line-height:1.6;margin:0">Oxynet is provided by ${CONTACT.name}, ${CONTACT.form}. The computational engine, the models, the software interfaces and the research record are established and in use. Commercial incorporation and partnership structures are under development, and this document is not an offer of securities or a solicitation to invest.</p>
     </div>`
 
   return page({ id: 'p29', body: rh('4.1 What Oxynet is not') + wide(main) + folio('29') })
@@ -80,7 +80,7 @@ export function evidence() {
     ${h1('The evidence record', 'margin-bottom:12px')}
     ${stand('What has been shown, how a model is held to it, and what has not been shown.', 'margin-bottom:18px')}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
-      ${status('Validated', ACCENT_TEXT, '#00dc8214', [
+      ${status('Measured', ACCENT_TEXT, '#00dc8214', [
         'Threshold detection against expert labelling, across cohorts differing in population, protocol, ergometer and metabolimeter.',
         `${CORPUS.papers} peer-reviewed papers on the methodology and its evaluation.`,
         'Parts of the corpus carry several independent raters per test, so agreement with the engine can be read against agreement between two humans.',

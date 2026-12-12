@@ -91,7 +91,7 @@ function TagBadge({ tag }: { tag: Tag }) {
  * builds them (and the data it imports) stays out of the client bundle. */
 export type DoorLinks = { desktop: string; runner: string; partnership: string }
 
-function makeDoors(formats: number, retentionHours: number, links: DoorLinks): Door[] {
+function makeDoors(formats: number, links: DoorLinks): Door[] {
   return [
     {
       id: 'live',
@@ -184,7 +184,7 @@ function makeDoors(formats: number, retentionHours: number, links: DoorLinks): D
       id: 'browser',
       label: 'Oxynet Browser',
       endpoint: 'app.oxynet.net',
-      who: 'For clinicians, labs and students',
+      who: 'For physiologists, labs and students',
       Icon: IconBrowser,
       live: true,
       headline: (
@@ -193,13 +193,13 @@ function makeDoors(formats: number, retentionHours: number, links: DoorLinks): D
         </>
       ),
       body: [
-        'Reduce variability across clinicians and sessions. The app reads your metabolimeter export as exported and returns the same structured measurements every time, with no change to how you capture data and nothing to install.',
-        `Free inferences in the browser. Cortex, COSMED, MetaSoft and more. The uploaded file is parsed and discarded, and the parsed record is deleted after ${retentionHours} hours.`,
+        'Reduce variability across readers and sessions. The app reads your metabolimeter export as exported and returns the same structured measurements every time, with no change to how you capture data and nothing to install.',
+        `Free inferences in the browser. Cortex, COSMED, MetaSoft and more. The uploaded file is parsed and discarded, and nothing is kept beyond your session.`,
       ],
       steps: [
         'Upload the file your system already exports, in whatever format it writes.',
         'Oxynet processes the signals and detects ventilatory thresholds automatically.',
-        'Receive structured outputs (intensity domains, VT1, VT2) ready for clinical review.',
+        'Receive structured outputs (intensity domains, VT1, VT2) ready for expert review.',
       ],
       ctas: [{ label: 'Open app.oxynet.net', href: APP_URL, external: true, primary: true }],
     },
@@ -815,7 +815,7 @@ export function DoorsExplorer({
   retentionHours: number
   links: DoorLinks
 }) {
-  const doors = makeDoors(formats, retentionHours, links)
+  const doors = makeDoors(formats, links)
   const [active, setActive] = useState<DoorId>('browser')
 
   useEffect(() => {
