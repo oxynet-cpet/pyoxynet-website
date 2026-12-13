@@ -81,7 +81,9 @@ refreshed by re-running the API, never by editing the file:
 1. `create_upload()`, then POST `data/reference-test.json` to the URL returned.
 2. `analyze_vt`, `analyze_eov` and `analyze_substrate` on that `cpet_id`.
 3. `compute_metrics(cpet_id, [...])` for the metrics block.
-4. Paste the responses in, keep `_provenance` accurate, rebuild.
+4. `POST /predict` with the recording's rows, model gandalf, for
+   `data/predictions.json`.
+5. Paste the responses in, keep `_provenance` accurate, rebuild.
 
 A refresh that changes a printed number is a minor bump, because the document
 now says something different.

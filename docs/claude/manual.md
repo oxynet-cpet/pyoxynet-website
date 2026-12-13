@@ -23,8 +23,9 @@ above y=1050 and `manual/fit.mjs` fails the build if one does not; and
 text clip when printing and the wordmark comes out as a solid rectangle.
 
 Every number in Part Two is a real response from the live API, recorded in
-`manual/data/api-results.json` against the de-identified recording in
-`manual/data/reference-test.json`. Page 2 states that nothing in the document is
+`manual/data/api-results.json` against the recording in
+`manual/data/reference-test.json`, one of the example tests published with
+pyoxynet (`ramp_real_test_79.csv`), so anyone can rerun it. Page 2 states that nothing in the document is
 simulated, so those numbers must be refreshed from the API rather than edited by
 hand. The API reference is deliberately a link rather than generated content;
 the CI job that would render an endpoint appendix is noted as a gap in the

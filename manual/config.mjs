@@ -15,7 +15,7 @@
 import { groupedPublications } from './publications.mjs'
 import { VENDOR_FORMATS } from './generated/registry.mjs'
 
-export const VERSION = '2.9'
+export const VERSION = '2.10'
 export const DATE = 'December 2026'
 
 // No model list here: the registry moves faster than an edition does, so the
@@ -76,6 +76,8 @@ export const OUTPUT = {
 }
 
 export const CHANGELOG = [
+  ['2.10', 'December 2026',
+    'The worked examples now run on ramp_real_test_79, one of the example tests published with pyoxynet, so anyone can rerun them, and every number in Part Two was recorded again from the live API on 2026-12-13 (analysis version 2026.11). The figures take their axes from the recording instead of fixed values. On this test the oscillation analysis reports no episode, so pages 17 and 18 show a negative answer with its reasons and the map carries no box; the substrate analysis finds the crossover, so page 20 reports it beside the refused efficiency; the mission strip on page 5 shows the fuel the same call returns, where it showed a rhythm. The MCP transcript on page 25, the product view tiles and the V-slope note on page 30 are read from the recorded responses instead of typed. The per-second probabilities on page 15 come from POST /predict, the route the predict_cpet tool used.'],
   ['2.9', 'December 2026',
     'Oxynet Runtime, the name the founder gave the local offering on 2026-12-12, on pages 8 and 26: the same API in one container on the customer’s own servers, with one licence per organisation, where the earlier name stood for custom work. Interpretation on the device during the test is described as later, joint work with the manufacturer. No recorded API response changed.'],
   ['2.8', 'December 2026',
