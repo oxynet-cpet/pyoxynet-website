@@ -204,7 +204,7 @@ export function offer() {
       </div>
       <div style="opacity:.9">${mark({ width: 66, paint: GREEN, id: 'ofr' })}</div>
     </div>
-    ${caption(`Acknowledgments: the Exercise Thresholds application, and the laboratories whose cohorts made this work possible. Oxynet Manual v${VERSION}, ${DATE}. The API reference at ${extlink(LINKS.apiDocs)} is generated from the running service and is authoritative wherever it differs from this document.`, 'margin-top:10px;max-width:620px')}`
+    ${caption(`Oxynet Manual v${VERSION}, ${DATE}. The API reference at ${extlink(LINKS.apiDocs)} is generated from the running service and is authoritative wherever it differs from this document.`, 'margin-top:10px;max-width:620px')}`
 
   return page({ id: 'p32', body: rh('4.4 Routes to market') + wide(main) + folio('32') })
 }

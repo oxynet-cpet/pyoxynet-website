@@ -3,8 +3,9 @@
 import { L, GREEN, ACCENT_TEXT, BLUE, WARN, MONO } from '../tokens.mjs'
 import {
   page, runhead, folio, grid, wide, eyebrow, h1, stand,
-  railBlock, rp, callout, caption, code, table, betaChip, SEP,
+  railBlock, rp, callout, caption, code, betaChip, SEP, extlink,
 } from '../lib.mjs'
+import { LINKS } from '../config.mjs'
 import { xref } from '../toc.mjs'
 import { api, preds, figThresholds, figIntegrity, figOscillation, figSubstrate, figWavelet, figProbabilities } from '../figures.mjs'
 
@@ -166,7 +167,6 @@ export function thresholdsLeft() {
 export function thresholdsRight() {
   const f = api.vt.findings
   const p = api.vt.provenance
-  const s = api.stored_labels
   const payload = `{
   "analysis": "vt",
   "status": "ok",
@@ -185,24 +185,13 @@ export function thresholdsRight() {
     "latency_ms": ${p.latency_ms}
   }
 }`
-  // From the recorded responses, never typed: the thresholds moved when the default
-  // became the committee (v86), and typed rows kept gandalf's.
-  const n = (x) => Math.round(x).toLocaleString('en-GB')
-  const d = (a, b) => { const v = Math.round(b - a); return `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v)}` }
-  const rows = [
-    ['VT1', n(s.vt1_vo2_ml_min), n(f.vt1_vo2_ml_min), d(s.vt1_vo2_ml_min, f.vt1_vo2_ml_min)],
-    ['VT2', n(s.vt2_vo2_ml_min), n(f.vt2_vo2_ml_min), d(s.vt2_vo2_ml_min, f.vt2_vo2_ml_min)],
-  ]
-
   const main = `
     ${payloadHead('POST /v1/cpet/&#123;id&#125;/analyze', '&#123;"analyses": ["vt"]&#125;')}
     ${code(payload)}
     <div style="display:grid;grid-template-columns:428px 212px;gap:30px;margin-top:20px;align-items:start">
       <div>
-        <h3>Against the label the file carried</h3>
-        <p style="font-size:13.5px;line-height:1.55;margin-bottom:12px">This test was published with its thresholds marked. They were not shown to the model.</p>
-        ${table(['', 'Stored label', 'Oxynet', '&#916;'], rows, { align: ['left', 'right', 'right', 'right'] })}
-        ${caption('Oxygen uptake in mL/min. One test is an illustration, not an evaluation: a model is measured across centres before it is relied on.')}
+        <h3>One test is an illustration</h3>
+        <p style="font-size:13.5px;line-height:1.55;margin:0">The payload above is the service&rsquo;s answer for this recording, in the shape every answer takes. It is not evidence of accuracy, because one test cannot be. How close the answers come to thresholds marked by experienced exercise physiologists is measured on whole laboratories the models never trained on; the research page at ${extlink(LINKS.research)} reports how, and what held.</p>
       </div>
       <div>${railBlock('accent', 'Measured, then relied on',
         rp('Every model the service runs is measured against expert labels across centres before the router relies on it. With no model named, the best measured method answers.', true))}</div>
