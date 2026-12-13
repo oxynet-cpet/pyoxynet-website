@@ -30,7 +30,7 @@ export const revalidate = RELEASE_REVALIDATE_S
 export const metadata: Metadata = {
   title: 'Oxynet Runtime: download and deploy',
   description:
-    'Download Oxynet Runtime and deploy it on Scalingo, Heroku or your own servers with Docker. Research software, not a medical device.',
+    'Download Oxynet Runtime and deploy it on Scalingo, Heroku, AWS, Kubernetes or your own servers with Docker. Research software, not a medical device.',
   robots: { index: false, follow: false },
 }
 
@@ -39,7 +39,17 @@ const FILES: { kind: RuntimeFileKind; title: string; body: string }[] = [
   {
     kind: 'image',
     title: 'The image',
-    body: 'For your own servers, with Docker. Built for x86_64.',
+    body: 'For your own servers with Docker, for Amazon ECS and for Kubernetes. Built for x86_64.',
+  },
+  {
+    kind: 'kubernetes',
+    title: 'The Kubernetes manifest',
+    body: 'The Deployment and the Service that run the image, with this release named in it.',
+  },
+  {
+    kind: 'ecs',
+    title: 'The ECS task definition',
+    body: 'The task that runs the image on Amazon ECS with Fargate, with this release named in it.',
   },
   {
     kind: 'packages',
@@ -213,12 +223,14 @@ export default async function RuntimeDeployPage() {
                 <Prose className="mb-5">
                   <p>
                     Each release comes in two forms, the same for every customer, with a package list and a
-                    vulnerability scan beside them, and each file with its SHA-256 checksum.
+                    vulnerability scan beside them, the files that deploy the image on Kubernetes and Amazon
+                    ECS, and each file with its SHA-256 checksum.
                   </p>
                 </Prose>
                 <ul className="rounded-xl border border-hairline divide-y divide-hairline overflow-hidden">
                   {FILES.map(({ kind, title, body }) => {
                     const file = release.files[kind]
+                    if (!file) return null
                     return (
                       <li key={kind} className="flex flex-col sm:flex-row sm:items-center gap-4 px-4 py-5 sm:px-5">
                         <div className="flex-1 min-w-0">
@@ -394,6 +406,152 @@ export default async function RuntimeDeployPage() {
                 cookie-based sticky sessions, as for Scalingo and Heroku.
               </li>
             </StepList>
+            <Prose className="mt-5">
+              <p>
+                In our test on an AWS EC2 instance (t3.small) held to 512 MB and one CPU: the image loaded in
+                12 s, Runtime listening 1.9 s after it started and the licence confirmed at 2.0 s; a VT
+                analysis took about 1 s; Runtime&apos;s peak 206 MB.
+              </p>
+            </Prose>
+          </Section>
+
+          <Section id="ecs" title="Amazon ECS, on Fargate">
+            <Prose className="mb-5">
+              <p>
+                The image runs as an ECS service of one task. Your account&apos;s registry (Amazon ECR) holds
+                the image, Parameter Store keeps the licence encrypted, and CloudWatch keeps the log.
+              </p>
+            </Prose>
+            <StepList>
+              <li>
+                <strong>Push the image</strong> to a repository of yours:
+                <Command
+                  code={[
+                    `docker load -i ${image}`,
+                    'aws ecr create-repository --repository-name oxynet-runtime',
+                    'aws ecr get-login-password | docker login --username AWS \\',
+                    '  --password-stdin <account>.dkr.ecr.<region>.amazonaws.com',
+                    `docker tag oxynet-runtime:${v} \\`,
+                    `  <account>.dkr.ecr.<region>.amazonaws.com/oxynet-runtime:${v}`,
+                    `docker push <account>.dkr.ecr.<region>.amazonaws.com/oxynet-runtime:${v}`,
+                  ].join('\n')}
+                />
+              </li>
+              <li>
+                <strong>Keep the licence in Parameter Store</strong>, from a file that holds the licence alone:
+                <Command
+                  code={[
+                    'aws ssm put-parameter --name /oxynet-runtime/licence --type SecureString \\',
+                    '  --value file://licence.txt',
+                  ].join('\n')}
+                />
+              </li>
+              <li>
+                <strong>Give the task a role to start with</strong> (<code>oxynet-runtime-execution</code> in the
+                task definition), trusted by <code>ecs-tasks.amazonaws.com</code>: AWS&apos;s{' '}
+                <code>AmazonECSTaskExecutionRolePolicy</code>, which pulls the image and writes the log, and{' '}
+                <code>ssm:GetParameters</code> on that one parameter.
+              </li>
+              <li>
+                <strong>Register the task definition</strong> from the download above, with your account, region
+                and role in place of the capitals:
+                <Command
+                  code={[
+                    'aws logs create-log-group --log-group-name /ecs/oxynet-runtime',
+                    'aws ecs register-task-definition \\',
+                    `  --cli-input-json file://oxynet-runtime-${v}-ecs.json`,
+                  ].join('\n')}
+                />
+                It asks for a quarter of a CPU and 512 MB, Fargate&apos;s smallest size, which is enough memory.
+                More CPU makes each analysis faster; Fargate gives half a CPU with 1 GB or more, one CPU with 2 GB
+                or more.
+              </li>
+              <li>
+                <strong>Create the service</strong>, one task, in subnets that reach the internet (for the
+                registry, the log and the licence check), with a security group that lets in port 8000 from
+                your callers alone:
+                <Command
+                  code={[
+                    'aws ecs create-cluster --cluster-name oxynet-runtime',
+                    'aws ecs create-service --cluster oxynet-runtime --service-name oxynet-runtime \\',
+                    '  --task-definition oxynet-runtime --desired-count 1 --launch-type FARGATE \\',
+                    '  --network-configuration "awsvpcConfiguration={subnets=[<subnet>],securityGroups=[<group>],assignPublicIp=ENABLED}"',
+                  ].join('\n')}
+                />
+                In private subnets that reach out through a NAT gateway, use <code>assignPublicIp=DISABLED</code>.
+              </li>
+              <li>
+                <strong>Behind a load balancer</strong>, check health on <code>/ready</code>; with two or more
+                tasks, see <a href="#containers">two or more containers</a>.
+              </li>
+              <li>
+                <strong>Check it.</strong> The log shows <code>oxynet-runtime: licence confirmed until &lt;date&gt;</code>:
+                <Command code="aws logs tail /ecs/oxynet-runtime --follow" />
+              </li>
+            </StepList>
+            <Prose className="mt-5">
+              <p>
+                In our test (Fargate in eu-central-1): the image pulled in 8 to 14 s; with a quarter of a CPU,
+                Runtime listened 10.3 s after the task started and confirmed the licence at 10.6 s (2.4 s with one
+                CPU). A VT analysis took about 4.1 s with a quarter of a CPU, 2.2 s with half and 1.0 s with one,
+                and Runtime&apos;s peak was 202 to 204 MB at every size.
+              </p>
+            </Prose>
+          </Section>
+
+          <Section id="kubernetes" title="Kubernetes">
+            <Prose className="mb-5">
+              <p>
+                The image runs as a Deployment with a Service in front, from the manifest above, which uses
+                nothing particular to one provider.
+              </p>
+            </Prose>
+            <StepList>
+              <li>
+                <strong>Push the image</strong> to a registry your cluster pulls from:
+                <Command
+                  code={[
+                    `docker load -i ${image}`,
+                    `docker tag oxynet-runtime:${v} <registry>/oxynet-runtime:${v}`,
+                    `docker push <registry>/oxynet-runtime:${v}`,
+                  ].join('\n')}
+                />
+              </li>
+              <li>
+                <strong>Create the licence&apos;s Secret</strong> from a file that holds one line,{' '}
+                <code>OXYNET_LICENCE=&lt;key&gt;</code>:
+                <Command code="kubectl create secret generic oxynet-runtime --from-env-file=runtime.env" />
+              </li>
+              <li>
+                <strong>Apply the manifest</strong> from the download above, with your registry in its{' '}
+                <code>image:</code> line:
+                <Command
+                  code={[
+                    `kubectl apply -f oxynet-runtime-${v}-kubernetes.yaml`,
+                    'kubectl rollout status deployment/oxynet-runtime',
+                  ].join('\n')}
+                />
+                It passes Kubernetes&apos; &ldquo;restricted&rdquo; Pod Security Standard: Runtime runs as its own
+                user, with a read-only file system and no privileges. The pod is ready once the licence is
+                confirmed (<code>/ready</code>), and healthy as long as it listens (<code>/health</code>).
+              </li>
+              <li>
+                <strong>Reach it</strong> at the Service <code>oxynet-runtime</code>, port 8000, inside the
+                cluster, or through your Ingress or load balancer, its health check on <code>/ready</code>.
+              </li>
+              <li>
+                <strong>Check it:</strong>
+                <Command code="kubectl logs deployment/oxynet-runtime" />
+              </li>
+            </StepList>
+            <Prose className="mt-5">
+              <p>
+                In our test on Amazon EKS (Kubernetes 1.37, one t3.small node, the namespace enforcing the
+                &ldquo;restricted&rdquo; Pod Security Standard): ready 15 s after the manifest was applied, the
+                image pulled in 6.7 s; Runtime listening 1.7 s after the container started and the licence
+                confirmed at 1.9 s; a VT analysis took about 1.1 s; Runtime&apos;s peak 207 MB, no restart.
+              </p>
+            </Prose>
           </Section>
 
           <Section id="calling" title="Calling it">
@@ -487,16 +645,19 @@ export default async function RuntimeDeployPage() {
                   restart or a new deployment deletes it sooner: upload and analyse together.
                 </li>
                 <li>
-                  <strong>The one connection out</strong> is the licence check, at start and then once a
-                  day, to <code className="break-words">https://app.oxynet.net/runtime/check</code>. It sends
-                  three things: the licence (in the <code>X-API-Key</code> header), the container&apos;s
-                  id, and its number of analyses since the last check, per analysis (VT, substrate, and
-                  oscillatory ventilation, which is beta: developed on one heart-failure cohort,
-                  transportability untested). Nothing else: no file, value, result, person
-                  or caller. The container&apos;s id is a short one-way hash of the name your platform
-                  gives the container (<code>web-1</code>) or of its host name, so your servers&apos; names
-                  stay with you. Without an answer, Runtime keeps working for 14 days. A container needs
-                  one good check before it analyses anything.
+                  <strong>The one connection out</strong> is the licence check, at start, then once a day,
+                  and once more when the container stops normally, to{' '}
+                  <code className="break-words">https://app.oxynet.net/runtime/check</code>. It sends three
+                  things: the licence (in the <code>X-API-Key</code> header), the container&apos;s id, and its
+                  number of analyses since the last check, per analysis (VT, substrate, and oscillatory
+                  ventilation, which is beta: developed on one heart-failure cohort, transportability
+                  untested); its first check also says that the container is starting, and its last that it
+                  is stopping. Nothing else: no file, value, result, person or caller. The container&apos;s id
+                  is a short one-way hash of the name your platform gives the container (<code>web-1</code>)
+                  or of its host name, so your servers&apos; names stay with you. Because a container says
+                  when it starts and stops, a restart or an update is counted as one container. Without an
+                  answer, Runtime keeps working for 14 days. A container needs one good check before it
+                  analyses anything.
                 </li>
                 <li>
                   <strong>Your licence works only with your Runtime.</strong> Sent to app.oxynet.net&apos;s
@@ -513,9 +674,20 @@ export default async function RuntimeDeployPage() {
                 Each release is a new archive and a new image; your settings and your licence stay. Check
                 the checksum, then deploy it as above. Scalingo starts the new container before it stops the
                 old one, so there is no gap (both ran for about half a minute in our tests). Heroku restarts
-                the dynos with the new build.
+                the dynos with the new build. On ECS, register the task definition with the new image and
+                update the service: ECS stops the old task once the new one is healthy, so there is no gap
+                (under 3 minutes from start to end in our tests). On Kubernetes, give the Deployment the new
+                image; the old pod stops once the new one is ready (8 s in our test):
               </p>
             </Prose>
+            <Command
+              code={[
+                'aws ecs update-service --cluster oxynet-runtime --service oxynet-runtime \\',
+                '  --task-definition oxynet-runtime',
+                'kubectl set image deployment/oxynet-runtime \\',
+                `  oxynet-runtime=<registry>/oxynet-runtime:${v}`,
+              ].join('\n')}
+            />
           </Section>
 
           <Section id="start" title="When it does not start">

@@ -20,7 +20,8 @@ export const metadata: Metadata = {
  *
  * Every fact here is from oxynet-runtime: `docs/deployment.md`, its customer sections only, and
  * `docs/spec.md`, sections 1, 6 and 8. What the licence check sends is said in full, exactly the
- * three things the guide lists, because customers are told exactly what leaves their servers.
+ * three things the guide lists and that a container is starting or stopping, because customers are
+ * told exactly what leaves their servers.
  * The retention is the API's own (`RETENTION_HOURS`), since Runtime runs core's code.
  *
  * The download and the deployment steps are on /runtime/deploy, which is unlisted and given with a
@@ -70,6 +71,8 @@ export default function RuntimePage() {
               <ul className={LIST}>
                 <li>Scalingo.</li>
                 <li>Heroku.</li>
+                <li>AWS: a server with Docker, or Amazon ECS with Fargate.</li>
+                <li>Kubernetes.</li>
                 <li>Your own servers, with Docker.</li>
               </ul>
               <p>
@@ -90,8 +93,9 @@ export default function RuntimePage() {
                 dropped, and nothing is kept.
               </p>
               <p>
-                <strong>One connection leaves: the licence check,</strong> at start and then once a day,
-                to <code className="break-words">https://app.oxynet.net/runtime/check</code>. It sends three
+                <strong>One connection leaves: the licence check,</strong> at start, then once a day, and
+                once more when the container stops normally, to{' '}
+                <code className="break-words">https://app.oxynet.net/runtime/check</code>. It sends three
                 things:
               </p>
               <ol className="list-decimal pl-5 space-y-2 marker:font-mono marker:text-[12px] marker:text-ink-subtle">
@@ -107,8 +111,10 @@ export default function RuntimePage() {
                 </li>
               </ol>
               <p>
-                Nothing else: no file, value, result, person or caller. Without an answer, Runtime keeps
-                working for 14 days; a container needs one good check before it analyses anything.
+                Its first check also says that the container is starting, and its last that it is stopping,
+                so a restart or an update is counted as one container. Nothing else: no file, value, result,
+                person or caller. Without an answer, Runtime keeps working for 14 days; a container needs one
+                good check before it analyses anything.
               </p>
               <p>
                 Your licence works only with your Runtime. Sent to app.oxynet.net&apos;s own API it is
@@ -136,9 +142,10 @@ export default function RuntimePage() {
           <Section id="releases" title="How does it arrive, and how do we update it?">
             <Prose>
               <p>
-                Each release is two files, the same for every customer, each with its SHA-256 checksum:
-                an archive for platforms that build from source (Scalingo and Heroku), and an image for
-                your own servers, with Docker.
+                Each release comes in two forms, the same for every customer, each with its SHA-256
+                checksum: an archive for platforms that build from source (Scalingo and Heroku), and an
+                image for your own servers with Docker, for Amazon ECS and for Kubernetes. The files that
+                deploy the image on those two come with it.
               </p>
               <p>
                 With each release, for your security team: a list of every Python package it installs,

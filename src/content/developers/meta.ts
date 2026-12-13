@@ -109,7 +109,7 @@ export const MAILTO = {
   runtime: mailto(
     'Oxynet Runtime licence',
     'Name:\nRole:\nOrganisation and website:\n' +
-      'Where it will run (Scalingo, Heroku, your own servers with Docker, other):\n' +
+      'Where it will run (Scalingo, Heroku, AWS, Kubernetes, your own servers with Docker, other):\n' +
       'How many containers:\n' +
       'Which analyses (vt / eov / substrate):\n' +
       'Where your CPET tests live today (REDCap, vendor software, a database, a shared folder):\n' +

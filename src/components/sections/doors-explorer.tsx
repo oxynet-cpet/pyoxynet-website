@@ -156,7 +156,7 @@ function makeDoors(formats: number, links: DoorLinks): Door[] {
       note: 'Research software, not a medical device: it gives measurements, not a diagnosis.',
       product: 'Oxynet Runtime',
       facts: [
-        ['Runs on', 'Scalingo, Heroku, or your own servers with Docker'],
+        ['Runs on', 'Scalingo, Heroku, AWS, Kubernetes, or your own servers with Docker'],
         ['Answers', 'The same /v1 requests as app.oxynet.net'],
         ['Keeps', 'Recordings and results, on your platform'],
         ['Sends out', 'A daily licence check: no file, value or result'],
