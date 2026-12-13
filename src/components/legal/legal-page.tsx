@@ -9,10 +9,13 @@ import { PROVIDER, TERMS_VERSION, LEGAL_UPDATED } from '@/content/legal'
 export function LegalPage({
   title,
   lede,
+  updated = LEGAL_UPDATED,
   children,
 }: {
   title: string
   lede: React.ReactNode
+  /** The page's own date, when it changed without the terms. */
+  updated?: string
   children: React.ReactNode
 }) {
   return (
@@ -26,7 +29,7 @@ export function LegalPage({
             </h1>
             <div className="text-ink-body text-lg leading-relaxed">{lede}</div>
             <p className="mt-6 text-[11px] font-mono text-ink-faint">
-              version {TERMS_VERSION} · updated {LEGAL_UPDATED}
+              version {TERMS_VERSION} · updated {updated}
             </p>
           </header>
           {children}

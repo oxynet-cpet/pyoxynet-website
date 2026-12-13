@@ -27,6 +27,12 @@ export const PROVIDER = {
 /** Matches TERMS_VERSION in oxynet-core (ui/src/lib/signup.ts, oxynet/api/freekeys.py). */
 export const TERMS_VERSION = '2026-12-12'
 export const LEGAL_UPDATED = '12 December 2026'
+/**
+ * The privacy page's own date, when it changes without the terms (2026-12-13: the counts kept
+ * from models still being tested). A privacy change needs no new TERMS_VERSION, because nobody
+ * accepts the privacy policy; a terms change moves LEGAL_UPDATED and this together.
+ */
+export const PRIVACY_UPDATED = '13 December 2026'
 
 /** Log lines are deleted after this many days (CloudWatch retention, set 2026-10-19). */
 export const LOG_RETENTION_DAYS = 30

@@ -38,7 +38,7 @@ export default function DataHandlingPage() {
             ['Deletion on demand', <><code key="d">DELETE /v1/cpet/{'{id}'}</code> or the MCP tool <code key="m">delete_cpet</code>, at any time.</>],
             ['After expiry', <>The record reads back as <code key="n">CPET_NOT_FOUND</code>. Expired records are swept hourly.</>],
             ['Isolation', 'Records are partitioned per API key. One key cannot read another’s uploads.'],
-            ['What persists', 'Counts of analyses per API key: per month, to apply its limit, and per hour by analysis, route (API, assistant, skill or browser), file format and outcome. They are tied to a one-way fingerprint of the key and hold nothing from any recording.'],
+            ['What persists', 'Counts of analyses per API key: per month, to apply its limit, and per hour by analysis, route (API, assistant, skill or browser), file format and outcome. They are tied to a one-way fingerprint of the key and hold nothing from any recording. For threshold analyses, also daily counts of how the answers of models still being tested differ from the answers returned, by route, format, ergometer, protocol, a range of peak oxygen uptake and kind of key: never a key, a recording or a result.'],
             ['Logs', `The request, the record id, the key’s fingerprint, the detected format, the byte count and the outcome. Never file contents, filenames, keys, key holders’ names or results. Deleted after ${LOG_RETENTION_DAYS} days.`],
             ['Results', 'Returned to the caller and not stored server-side.'],
             ['Failed parses', 'An unreadable file returns a structural probe (byte and delimiter counts) that carries none of its content.'],
