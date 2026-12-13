@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Section, Prose, Facts } from '@/components/developers/doc'
 import { LegalPage, ProviderBlock } from '@/components/legal/legal-page'
-import { PROVIDER, LOG_RETENTION_DAYS, USAGE_DETAIL_MONTHS, KEY_RECORD_MONTHS } from '@/content/legal'
+import { PROVIDER, LOG_RETENTION_DAYS, USAGE_DETAIL_MONTHS, KEY_RECORD_MONTHS, PRIVACY_UPDATED } from '@/content/legal'
 import { RETENTION_HOURS } from '@/content/facts'
 
 export const metadata: Metadata = {
@@ -22,6 +22,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy policy"
+      updated={PRIVACY_UPDATED}
       lede={
         <p>
           What Oxynet processes when you use the web app, the API, the MCP server, a free API key or
@@ -90,6 +91,16 @@ export default function PrivacyPage() {
             it only to return your results. Uploading data that identifies a person needs a written
             data processing agreement with us.
           </p>
+          <p>
+            <strong>Models still being tested.</strong> When you ask for ventilatory thresholds, we
+            also run models that are still being tested on the same recording, and keep only counts
+            of how the models&apos; answers differ from one another: never your file, your recording
+            or its results. The counts are grouped by day, route (API or browser app), file format,
+            ergometer, protocol, a range of peak oxygen uptake and the kind of key, never by key or
+            recording, and are deleted after {USAGE_DETAIL_MONTHS} months. Keys under a data
+            processing agreement are left out. <strong>Why:</strong> to learn whether a new model
+            would change anyone&apos;s answers before it could replace one.
+          </p>
         </Prose>
       </Section>
 
@@ -97,8 +108,9 @@ export default function PrivacyPage() {
         <Prose>
           <p>
             The browser app at app.oxynet.net lets anyone analyse a file without an account. A file
-            uploaded there is read and discarded in the same way, and nothing about it is stored: the
-            results are sent back to your browser only.
+            uploaded there is read and discarded in the same way, and nothing about it is stored
+            except the counts described in sections 1 and 4: the results are sent back to your
+            browser only.
           </p>
           <p>To prevent abuse, the browser app:</p>
           <ul className="list-disc pl-6 space-y-1.5">
