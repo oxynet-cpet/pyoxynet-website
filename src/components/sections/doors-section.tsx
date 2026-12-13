@@ -11,8 +11,9 @@ import { DoorsExplorer } from './doors-explorer'
  * heading is the founder's own wording (2026-11-30).
  *
  * The answer comes first, then the map, which is ordered by how strict the
- * data rules are: on the device and inside the customer's ecosystem (vendor
- * software, a data system such as REDCap), Oxynet Runner, custom work; on the
+ * data rules are: inside the customer's ecosystem (vendor software, a data
+ * system such as REDCap), Oxynet Runtime, the API on their own servers; on the
+ * device, Oxynet Runtime live, later work done with the manufacturer; on the
  * exported file inside their network, Oxynet Desktop; online, the browser, the
  * REST API and the MCP server. Each frame states what its data rule means.
  *
@@ -47,8 +48,8 @@ export function DoorsSection() {
             </h2>
             <p className="text-ink-body text-lg leading-relaxed">
               Then it doesn&apos;t leave. Oxynet Desktop reads your exported files on a computer
-              inside your network, and Oxynet Runner, built with you, works inside your own systems
-              or on the device. Online is there when your rules allow it.
+              inside your network, and Oxynet Runtime runs Oxynet&apos;s API on your own servers.
+              Online is there when your rules allow it.
             </p>
           </div>
         </SectionWrapper>
@@ -58,7 +59,7 @@ export function DoorsSection() {
             scripts={{ browser: browserDemo, api: apiDemo, mcp: mcpDemo }}
             formats={VENDOR_FORMATS}
             retentionHours={RETENTION_HOURS}
-            links={{ desktop: MAILTO.desktop, runner: MAILTO.runner, partnership: MAILTO.partnership }}
+            links={{ desktop: MAILTO.desktop, runtime: MAILTO.runtime, partnership: MAILTO.partnership }}
           />
         </SectionWrapper>
 

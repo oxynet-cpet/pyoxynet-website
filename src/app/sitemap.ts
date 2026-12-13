@@ -4,7 +4,10 @@ import { VENDOR_GUIDES, guideHref } from '@/content/thresholds'
 
 const SITE = 'https://www.oxynet.net'
 
-/** The indexable pages. The recording stage (/demo/clip) is noindex and left out on purpose. */
+/**
+ * The indexable pages. Left out on purpose, being noindex: the recording stage (/demo/clip) and
+ * the unlisted pages given with a licence (/desktop-preview, /runtime/deploy).
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     '/',
@@ -12,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...VENDOR_GUIDES.map(guideHref),
     '/research',
     '/integration',
+    '/runtime',
     '/demo',
     ...DEV_PAGES.map((p) => p.href),
     '/terms',

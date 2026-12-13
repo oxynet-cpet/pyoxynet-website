@@ -35,6 +35,7 @@ export function Footer() {
                 { label: 'Research: evidence, papers, open models', href: '/research' },
                 { label: 'Developers and partners', href: '/developers' },
                 { label: 'Integration', href: '/integration' },
+                { label: 'Oxynet Runtime, on your own servers', href: '/runtime' },
                 { label: 'Data transfer agreement', href: '/data-agreement' },
                 { label: 'The manual (PDF)', href: '/manual' },
                 { label: 'API documentation', href: 'https://app.oxynet.net/docs' },

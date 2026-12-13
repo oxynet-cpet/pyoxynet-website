@@ -7,9 +7,12 @@
  * each one an anchor, and the explorer needs them to select the door.
  */
 
-export type DoorId = 'live' | 'runner' | 'desktop' | 'browser' | 'api' | 'mcp'
+export type DoorId = 'live' | 'runtime' | 'desktop' | 'browser' | 'api' | 'mcp'
 
-/** Old links into the sections the map replaced still land on the right door. */
+/**
+ * Old links into the sections the map replaced still land on the right door. `runner` is the
+ * door's name before Oxynet Runtime (founder, 2026-12-12), kept so its links still land.
+ */
 export const HASH_TO_DOOR: Record<string, DoorId> = {
   browser: 'browser',
   api: 'api',
@@ -18,8 +21,9 @@ export const HASH_TO_DOOR: Record<string, DoorId> = {
   'agent-demo': 'mcp',
   desktop: 'desktop',
   offline: 'desktop',
-  runner: 'runner',
-  redcap: 'runner',
+  runtime: 'runtime',
+  runner: 'runtime',
+  redcap: 'runtime',
   live: 'live',
   device: 'live',
   embedded: 'live',

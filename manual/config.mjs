@@ -15,7 +15,7 @@
 import { groupedPublications } from './publications.mjs'
 import { VENDOR_FORMATS } from './generated/registry.mjs'
 
-export const VERSION = '2.8'
+export const VERSION = '2.9'
 export const DATE = 'December 2026'
 
 // No model list here: the registry moves faster than an edition does, so the
@@ -76,6 +76,8 @@ export const OUTPUT = {
 }
 
 export const CHANGELOG = [
+  ['2.9', 'December 2026',
+    'Oxynet Runtime, the name the founder gave the local offering on 2026-12-12, on pages 8 and 26: the same API in one container on the customer’s own servers, with one licence per organisation, where the earlier name stood for custom work. Interpretation on the device during the test is described as later, joint work with the manufacturer. No recorded API response changed.'],
   ['2.8', 'December 2026',
     'Every statement checked against what the records back (2026-12-12): the provider as the terms name it, self-employed, with no \u201cprivate capacity\u201d; Oxynet provided by its operator rather than described as independent; no regions for the laboratories; the evidence box reads Measured; the corpus sentence says names in a cohort\u2019s files are replaced by codes.'],
   ['2.7', 'December 2026',

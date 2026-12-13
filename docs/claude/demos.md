@@ -12,18 +12,29 @@ founder 2026-11-30; the landing page's rules are in `landing.md`). The flow map 
 own path, because the exported file is one point downstream, not the start: the
 metabolic cart (inside "the device"), the vendor software and a data system such
 as REDCap (inside "your ecosystem"), the exported file (inside "your network"),
-and online. Oxynet hangs below each layer (Oxynet Runner, live on the device;
-Oxynet Runner in the ecosystem; Oxynet Desktop on the exported file) and Oxynet
-Browser, API and MCP sit in the online box, fed by the upload. Every Oxynet block
+and online. Oxynet hangs below each layer (Oxynet Runtime, live on the device,
+which is later; Oxynet Runtime in the ecosystem; Oxynet Desktop on the exported
+file) and Oxynet Browser, API and MCP sit in the online box, fed by the upload.
+Oxynet Runtime is its name everywhere a customer looks (founder, 2026-12-12;
+the old door's hash, `runner`, still lands on it): the `/v1` API in one Linux
+container on the customer's own servers, the same for every customer, one
+licence per organisation. Every Oxynet block
 says "Oxynet" by name; the customer's own stages do not. The four frames carry a
 faint tint each, from the `--zone-*` tokens in `globals.css` (both themes), and
 under its name what its data rule means for the visitor ("Nothing leaves your
 systems."); the map runs strictest first, and a line under it says so. Who each
 door is for is said on the door, never with a role picker or a list of
 audiences, and there is no engine bar (founder, 2026-11-29 and 11-30). The map is also the tab selector; the panel under it carries the
-chosen door's copy and its demo, or a facts card for a door with no demo. Runner
-is custom work, not a product: its doors have dotted rails with no traffic and a
-Custom badge, and must never be drawn as live. The doors must read as buttons (founder, 2026-11-29: visitors did not see that they open): a prompt line above the map, a chevron on each door that turns down on the open one, a hover lift, and until the first touch a highlight that walks the doors twice in the data's order, off under reduced motion. On a narrow screen a tap scrolls the panel into view. The map is drawn in one 1000 x 392
+chosen door's copy and its demo, or a facts card for a door with no demo. Runtime
+on the device (real time) is later, joint work, not a product: its door has dotted
+rails with no traffic and a Later badge, and must never be drawn or described as
+available. Runtime in the ecosystem is a product: its rails are drawn live, its
+facts come from oxynet-runtime's `docs/deployment.md` (customer sections only),
+its panel links to `/runtime`, and its copy says that connecting it to a REDCap or
+vendor software is work done with the customer. Because Runtime makes one
+connection out (the daily licence check, which carries no recording), the
+ecosystem frame's rule says "No recording or result leaves your systems." rather
+than "Nothing leaves". The doors must read as buttons (founder, 2026-11-29: visitors did not see that they open): a prompt line above the map, a chevron on each door that turns down on the open one, a hover lift, and until the first touch a highlight that walks the doors twice in the data's order, off under reduced motion. On a narrow screen a tap scrolls the panel into view. The map is drawn in one 1000 x 392
 frame shared by the SVG viewBox
 and the percentage-positioned HTML nodes, in a box held at the same ratio, so
 rails always meet their nodes; below `xl` it becomes a vertical stack, one card
@@ -121,6 +132,12 @@ CLIP_WIDTH=1080 CLIP_MS=48000 npm run clip
   crawler seeing the `noindex`. A licence, not the address, is what controls use. Everything about
   a release comes from `latest.json` in the `oxynet-downloads` bucket (`content/desktop.ts`), which
   `tools/publish_installers.py` in oxynet-desktop writes, so a release needs no change here.
+- `/runtime/deploy` is Oxynet Runtime's download and deployment guide, for people given the link
+  with a licence, unlisted exactly as `/desktop-preview` is (noindex, out of the sitemap and
+  `/llms.txt`, and the public `/runtime` page does not link it). A release is read from
+  `runtime/latest.json` in the same bucket (`content/runtime.ts`, Desktop's shape with Runtime's
+  four files: the archive, the image, the package list and the scan). No publisher writes it yet;
+  until one does, the page says "Not available just now".
 - `/demo/clip` is the recording stage: no navbar, no page ground, no disclosure
   line, the window pinned to a fixed height and rendered at 2x. Nobody should
   land on it, hence `robots: noindex`.

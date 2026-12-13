@@ -241,7 +241,7 @@ export function deployment() {
         'your software\n   ↓\nOxynet, on your\ninfrastructure\n   ↓\nyour software',
         'recordings never leave the institution, low latency, suits restricted clinical environments',
         'you own deployment and update management, and models have to be shipped to you',
-        'Available now as Oxynet Desktop, in preview: the analyses run offline on one computer, with one licence per computer. Oxynet Runner, the same engine inside your own systems such as REDCap, is custom work scoped per partner.', icons.local)}
+        'Available now as Oxynet Desktop, in preview: the analyses run offline on one computer, with one licence per computer. Oxynet Runtime serves the same API in one container on your own servers, with one licence per organisation.', icons.local)}
       ${option('C', 'Embedded',
         'your product\n ┌─────────────┐\n │   Oxynet    │\n │   engine    │\n └─────────────┘',
         'interpretation inside the product, available during the test rather than after it, no network at all',

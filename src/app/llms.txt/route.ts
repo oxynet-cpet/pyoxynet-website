@@ -96,6 +96,7 @@ The evidence in full (how the models were checked, what is mature and what is be
 - [R package (oxynet)](${LINKS.oxynetRRepo}): the same open research models in R. It is separate from the hosted API.
 - [User manual (PDF)](${SITE}${LINKS.manual})
 - [Integration](${SITE}/integration): Oxynet inside a data pipeline or a product.
+- [Oxynet Runtime](${SITE}/runtime): the same API in one Linux container on an organisation's own servers, for recordings that must not leave them. One licence per organisation.
 - [Demo](${SITE}/demo)
 `
 
