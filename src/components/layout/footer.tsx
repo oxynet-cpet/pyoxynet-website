@@ -70,7 +70,6 @@ export function Footer() {
                 { label: 'Keras', href: 'https://keras.io/' },
                 { label: 'LiteRT', href: 'https://ai.google.dev/edge/litert' },
                 { label: 'Uniplot', href: 'https://github.com/olavolav/uniplot' },
-                { label: 'Exercise Thresholds', href: 'https://www.exercisethresholds.com/' },
               ].map((link) => (
                 <li key={link.label}>
                   <a
