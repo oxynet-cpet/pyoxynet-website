@@ -125,21 +125,26 @@ export default function PartnersPage() {
       </Section>
 
       <Section id="deployment" title="Deployment options">
-        <div className="grid md:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-2 gap-4">
           <Card accent>
             <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Hosted API</h3><StatusBadge status="production" /></div>
             <p className="text-sm text-ink-body leading-relaxed mb-2">Your software calls app.oxynet.net over HTTPS. Fastest route to a working integration; model updates are central.</p>
             <p className="text-xs text-ink-subtle leading-relaxed">Recordings leave the local environment, and connectivity becomes a dependency.</p>
           </Card>
           <Card>
-            <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Local engine</h3><ArrangementBadge /></div>
+            <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Your own servers</h3><ArrangementBadge /></div>
+            <p className="text-sm text-ink-body leading-relaxed mb-2">Oxynet Runtime: the same /v1 API in one Linux container, on your own servers or with your health-data host. Your software changes the address and the key; recordings and results stay on your platform.</p>
+            <p className="text-xs text-ink-subtle leading-relaxed">One licence per organisation. You deploy each release and its updates, and its one connection out is a daily licence check that carries no file, value or result. Connecting it to your REDCap or vendor software is work we do with you. <Link href="/runtime" className="text-accent hover:underline underline-offset-2">What it needs, and what leaves your servers</Link>.</p>
+          </Card>
+          <Card>
+            <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">One computer</h3><ArrangementBadge /></div>
             <p className="text-sm text-ink-body leading-relaxed mb-2">Available now as Oxynet Desktop, in preview: the analyses run offline on one computer, one licence per computer. Recordings never leave the institution.</p>
-            <p className="text-xs text-ink-subtle leading-relaxed">Oxynet Runner, the same engine inside your own systems such as REDCap, is custom work scoped per partner: you own deployment and updates, and models have to be shipped to you.</p>
+            <p className="text-xs text-ink-subtle leading-relaxed">It makes no network connection, at install or ever, and reads exported files one at a time or a whole folder.</p>
           </Card>
           <Card>
             <div className="flex items-center justify-between mb-3"><h3 className="text-sm font-semibold text-ink-strong">Embedded</h3><ArrangementBadge /></div>
             <p className="text-sm text-ink-body leading-relaxed mb-2">Interpretation inside the product, during the test rather than after it.</p>
-            <p className="text-xs text-ink-subtle leading-relaxed">This is Oxynet Runner on the device: the tightest coupling and the longest conversation about versioning and support. A joint scoping exercise, not a shipping product.</p>
+            <p className="text-xs text-ink-subtle leading-relaxed">This would be Oxynet Runtime, live, on the device: later work, done with the manufacturer, with the tightest coupling and the longest conversation about versioning and support. A joint scoping exercise, not a shipping product.</p>
           </Card>
         </div>
         <Prose className="mt-5">
@@ -147,7 +152,8 @@ export default function PartnersPage() {
             Hosted and local run the same code, with models from the same registry, pinned per
             release and named in every result. A partnership can start on the hosted API and move
             inward knowing which model answers at each step. For a Desktop licence,{' '}
-            <a href={MAILTO.desktop}>write to us</a>.
+            <a href={MAILTO.desktop}>write to us</a>; for a Runtime licence,{' '}
+            <Link href="/runtime#licence">here is what to tell us</Link>.
           </p>
         </Prose>
       </Section>

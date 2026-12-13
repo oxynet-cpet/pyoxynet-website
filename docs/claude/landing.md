@@ -50,7 +50,8 @@ what the visitor came for.
 
 The words are the ones set on 2026-11-29: "Physiological intelligence, wherever you need
 it.", and a paragraph ending "online for people, clinical software and AI agents, offline
-on your own computer, and inside your own systems as custom work." One button, "Try the browser app"; the
+on your own computer, and on your own servers." (Until Oxynet Runtime, 2026-12-12, the
+paragraph ended "inside your own systems as custom work.") One button, "Try the browser app"; the
 second button and the stats row (formats read, where it goes in, papers) are gone, because
 they added nothing a visitor needed. The scroll cue under the button is a real link to
 section 2 and is the way to everything else.
@@ -79,13 +80,16 @@ section 2 and is the way to everything else.
 
 - **Heading:** What if I'm not allowed to share my data outside my network? (the founder's
   wording, 2026-11-30)
-- **Opening, one sentence, the answer first:** then it doesn't leave: Oxynet can work on
-  your own computer, inside your own systems or on the device, and online only if you
-  choose.
+- **Opening, one sentence, the answer first:** then it doesn't leave: Oxynet Desktop works
+  on your own computer, Oxynet Runtime runs the API on your own servers, and online is
+  there only if you choose. (Real time on the device is later, so the opening no longer
+  names it; its door on the map stays, drawn as not a product.)
 - **Shown:** the map from branch `layers/any-layer`, with each frame's data rule under its
   name:
   - The device: nothing leaves the cart.
-  - Your ecosystem: nothing leaves your systems.
+  - Your ecosystem: no recording or result leaves your systems (since 2026-12-12: Oxynet
+    Runtime's daily licence check leaves, carrying no recording, so "nothing" was no longer
+    exact).
   - Your network: the file leaves your systems, not your network.
   - Online: the file leaves your network, and the parsed record is deleted after
     `RETENTION_HOURS` hours.
@@ -216,6 +220,9 @@ Everything else moves.
 | The custom-model step diagram moves to the partners page | it stays on the landing page |
 | Contact loses its three audience cards | they stay |
 | Built on branch `layers/any-layer` and released with it, once | release the ways-in branch first, then this |
+| With Oxynet Runtime (drafted 2026-12-13): the hero ends "and on your own servers." | "and inside your own systems.", without "as custom work" |
+| The ecosystem frame's rule: "No recording or result leaves your systems." | "Nothing leaves your systems.", with the licence check stated on the Runtime door only |
+| The Runtime door has no badge, `/v1` beside its name, and live rails | a Preview badge, as Desktop has |
 
 ## Found while building
 

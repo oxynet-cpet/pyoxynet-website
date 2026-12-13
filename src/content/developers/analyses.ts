@@ -125,5 +125,5 @@ export const INTERFACES: { name: string; status: Maturity | 'arrangement'; note:
   { name: 'Python package (pyoxynet)', status: 'available', note: 'Open source, local research inference. Not a client for the API.' },
   { name: 'R package (oxynet)', status: 'available', note: 'Open source, the research models of pyoxynet in R. Not a client for the API.' },
   { name: 'Oxynet Desktop', status: 'available', note: 'Offline on one computer, one licence per computer. Preview; licences on request.' },
-  { name: 'Oxynet Runner', status: 'arrangement', note: 'The engine on your own infrastructure: inside your vendor software or data system, such as REDCap, or embedded on the device. Scoped per partner, not a self-service product.' },
+  { name: 'Oxynet Runtime', status: 'arrangement', note: 'The /v1 API in one Linux container on your own servers or with your health-data host. One licence per organisation, on request. Real time on the device is later.' },
 ]

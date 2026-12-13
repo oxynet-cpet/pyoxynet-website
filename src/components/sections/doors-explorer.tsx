@@ -31,24 +31,30 @@ const APP_URL = 'https://app.oxynet.net'
  * is therefore one point downstream, not the start of everything, and Oxynet is
  * meant to sit at any of these layers:
  *
- *   the device            Oxynet Runner, live         custom
- *   the ecosystem         Oxynet Runner               custom
+ *   the device            Oxynet Runtime, live        later, joint work
+ *   the ecosystem         Oxynet Runtime              one licence per organisation
  *   the network (file)    Oxynet Desktop              preview, for everyone
  *   online (file)         Oxynet Browser, API, MCP    production / available
+ *
+ * Oxynet Runtime is the /v1 API in one Linux container on the customer's own
+ * servers, the same for every customer (founder, 2026-12-12: the name
+ * everywhere a customer looks). Connecting it to their REDCap or their vendor's
+ * software is work done with them, and real time on the device is later, so the
+ * live door stays drawn as not a product.
  *
  * Every block that is Oxynet says so by name; the customer's own stages do
  * not. The four frames carry a faint tint each (the --zone-* tokens), and the
  * map is also the selector: choosing a door lights its rails and swaps the
  * panel underneath to that door's copy and its demo, or its facts where there
  * is no demo. A door that is not a product today is drawn as such: a dotted
- * rail with no traffic and a Custom badge. Who each door is for is said in the
+ * rail with no traffic and a Later badge. Who each door is for is said in the
  * section's intro and on each door, not with a role picker (founder,
  * 2026-11-29). pyoxynet is deliberately not a door: it runs the open research
  * models, not this engine, so the section points at it underneath.
  */
 
 type Cta = { label: string; href: string; external?: boolean; primary?: boolean }
-type Tag = 'preview' | 'custom'
+type Tag = 'preview' | 'later'
 
 type Door = {
   id: DoorId
@@ -70,11 +76,11 @@ type Door = {
   ctas: Cta[]
 }
 
-const TAG_LABEL: Record<Tag, string> = { preview: 'Preview', custom: 'Custom' }
+const TAG_LABEL: Record<Tag, string> = { preview: 'Preview', later: 'Later' }
 
 const TAG_CLASS: Record<Tag, string> = {
   preview: 'text-sky-500 border-sky-500/40 bg-sky-500/10',
-  custom: 'text-ink-subtle border-dashed border-ink-faint/60',
+  later: 'text-ink-subtle border-dashed border-ink-faint/60',
 }
 
 function TagBadge({ tag }: { tag: Tag }) {
@@ -89,14 +95,16 @@ function TagBadge({ tag }: { tag: Tag }) {
 
 /** Pre-filled mail links, handed in by the server component so the module that
  * builds them (and the data it imports) stays out of the client bundle. */
-export type DoorLinks = { desktop: string; runner: string; partnership: string }
+export type DoorLinks = { desktop: string; runtime: string; partnership: string }
 
 function makeDoors(formats: number, links: DoorLinks): Door[] {
   return [
     {
+      // Real time on the device is later (founder, 2026-12-12): joint work, never drawn or
+      // described as available.
       id: 'live',
-      label: 'Oxynet Runner',
-      tag: 'custom',
+      label: 'Oxynet Runtime',
+      tag: 'later',
       who: 'Live, on the device',
       Icon: IconManufacturer,
       live: false,
@@ -106,16 +114,16 @@ function makeDoors(formats: number, links: DoorLinks): Door[] {
         </>
       ),
       body: [
-        'Oxynet Runner, on the device or on the computer the cart reports to, reads the breaths as they arrive, so the analysis is there during the test rather than after an export. It is built with the manufacturer for that device, its data stream and its software, and stays inside them.',
-        'This is custom work, discussed with you, not a shipping product. Live thresholds need models that read a test as it runs, and that work is in research now.',
+        'Live, Oxynet Runtime would run on the device or on the computer the cart reports to, and read the breaths as they arrive, so the analysis is there during the test rather than after an export. It would be built with the manufacturer for that device, its data stream and its software, and stay inside them.',
+        'It is not available today: it is later work, done with the manufacturer and discussed with you. Live thresholds need models that read a test as it runs, and that work is in research now.',
       ],
-      product: 'Oxynet Runner, live',
+      product: 'Oxynet Runtime, live',
       facts: [
-        ['Status', 'Custom, discussed with you'],
+        ['Status', 'Later, joint work with the manufacturer'],
         ['Where', 'The cart, or the computer it reports to'],
         ['Reads', 'The breaths as they arrive'],
-        ['Leaves your ecosystem', 'Nothing'],
         ['Live thresholds', 'Research'],
+        ['Today', 'Oxynet Runtime on your own servers, after the test'],
       ],
       ctas: [
         { label: 'Discuss an integration', href: links.partnership, primary: true },
@@ -123,30 +131,41 @@ function makeDoors(formats: number, links: DoorLinks): Door[] {
       ],
     },
     {
-      id: 'runner',
-      label: 'Oxynet Runner',
-      tag: 'custom',
-      who: 'In vendor software and data systems',
+      // The facts are oxynet-runtime's deployment guide's (docs/deployment.md, its customer
+      // sections). The licence check is said in full on /runtime: the three things it sends.
+      id: 'runtime',
+      label: 'Oxynet Runtime',
+      endpoint: '/v1',
+      who: 'On your own servers',
       Icon: IconServer,
-      live: false,
+      live: true,
       headline: (
         <>
-          Results back in <GradientText>your own system.</GradientText>
+          The same API, <GradientText>on your own servers.</GradientText>
         </>
       ),
       body: [
-        'Oxynet Runner is the engine without a window, working inside your ecosystem: beside the vendor software, or within a data management system such as REDCap. New tests reach it where they already live, it analyses them, and the results go back into the same record. Nothing is exported by hand, and nothing leaves your network.',
-        'Every ecosystem is different, so Runner is configured with you. Tell us where your tests live and how they arrive there.',
+        'Oxynet Runtime is the Oxynet API in one Linux container that you run on your own servers or with your health-data host. Your software changes the address and the key, and nothing else, and gets the same answers as from app.oxynet.net.',
+        'Recordings and results stay on your platform. The one connection out is a daily licence check, which carries the licence, an id for the container and how many analyses ran: no file, value or result. Connecting it to your REDCap or your vendor software is work we do with you.',
       ],
-      product: 'Oxynet Runner',
+      steps: [
+        'Ask for a licence: one per organisation, for all of your containers.',
+        'Deploy the release on your platform and set the licence.',
+        'Point your software at your own address, with the licence as its key.',
+      ],
+      note: 'Research software, not a medical device: it gives measurements, not a diagnosis.',
+      product: 'Oxynet Runtime',
       facts: [
-        ['Status', 'Custom, configured for your system'],
-        ['Works with', 'Vendor software, REDCap and other data systems'],
-        ['Writes results to', 'The same record'],
-        ['Leaves your network', 'Nothing'],
-        ['Shares its engine with', 'Oxynet Desktop'],
+        ['Runs on', 'Scalingo, Heroku, or your own servers with Docker'],
+        ['Answers', 'The same /v1 requests as app.oxynet.net'],
+        ['Keeps', 'Recordings and results, on your platform'],
+        ['Sends out', 'A daily licence check: no file, value or result'],
+        ['Licence', 'One per organisation, issued by Oxynet'],
       ],
-      ctas: [{ label: 'Tell us where your tests live', href: links.runner, primary: true }],
+      ctas: [
+        { label: 'Ask for a licence', href: links.runtime, primary: true },
+        { label: 'What it needs, and what leaves your servers', href: '/runtime' },
+      ],
     },
     {
       id: 'desktop',
@@ -162,7 +181,7 @@ function makeDoors(formats: number, links: DoorLinks): Door[] {
       ),
       body: [
         'Once a test is exported, Oxynet Desktop reads the file on a computer inside your network: the ventilatory thresholds, substrate use and FATMAX, and the oscillation analysis, for one file or a whole folder into one table. It makes no network connection, at install or ever.',
-        'It is for everyone: one licence per computer, issued by hand while the application is in preview, installed by the person who will use it. If your IT department installs software for you, ask us: there is an installer made for them. Desktop and Runner share one engine, so a lab can start on its exported files and add Oxynet Runner inside its own systems later.',
+        'It is for everyone: one licence per computer, issued by hand while the application is in preview, installed by the person who will use it. If your IT department installs software for you, ask us: there is an installer made for them. Desktop and Runtime share one engine, so a lab can start on its exported files and add Oxynet Runtime on its own servers later.',
       ],
       steps: [
         'Install it on Windows 10 or 11, or on a Mac with Apple Silicon.',
@@ -323,15 +342,15 @@ const stage = (id: StageId) => STAGES.find((s) => s.id === id)!
 const right = (s: { x: number; w: number }) => s.x + s.w / 2
 const left = (s: { x: number; w: number }) => s.x - s.w / 2
 
-type Below = 'live' | 'runner' | 'desktop'
+type Below = 'live' | 'runtime' | 'desktop'
 type Online = 'browser' | 'api' | 'mcp'
-const BELOW_IDS: Below[] = ['live', 'runner', 'desktop']
+const BELOW_IDS: Below[] = ['live', 'runtime', 'desktop']
 const ONLINE_IDS: Online[] = ['browser', 'api', 'mcp']
 
 /** The doors under the network's layers: centre and width, all at DOOR_Y. */
 const BELOW: Record<Below, { x: number; w: number }> = {
   live: { x: 120, w: 160 },
-  runner: { x: 345, w: 230 },
+  runtime: { x: 345, w: 230 },
   desktop: { x: 592, w: 180 },
 }
 /** The online doors: one column in the online box, the upload fanning into it.
@@ -363,7 +382,7 @@ const DOOR_TOP = DOOR_Y - DOOR_H
 /** Rails from the data's layer down to each door below it. */
 const INTO: Record<Below, string[]> = {
   live: [down(stage('cart').x, STAGE_BOTTOM, DOOR_TOP)],
-  runner: [down(stage('vendor').x, STAGE_BOTTOM, DOOR_TOP), down(stage('system').x, STAGE_BOTTOM, DOOR_TOP)],
+  runtime: [down(stage('vendor').x, STAGE_BOTTOM, DOOR_TOP), down(stage('system').x, STAGE_BOTTOM, DOOR_TOP)],
   desktop: [down(stage('file').x, STAGE_BOTTOM, DOOR_TOP)],
 }
 
@@ -677,7 +696,7 @@ function VerticalRail({ label }: { label: string }) {
 /** Narrow screens: the same path, top to bottom, one card per layer. */
 const LAYERS: { label: string; zone: Zone; stages: string[]; doors: DoorId[]; next?: string }[] = [
   { label: 'The device', zone: 'device', stages: ['Metabolic cart'], doors: ['live'], next: 'breaths' },
-  { label: 'Your ecosystem', zone: 'ecosystem', stages: ['Vendor software', 'Data system'], doors: ['runner'], next: 'export' },
+  { label: 'Your ecosystem', zone: 'ecosystem', stages: ['Vendor software', 'Data system'], doors: ['runtime'], next: 'export' },
   { label: 'Your network', zone: 'network', stages: ['Exported file'], doors: ['desktop'], next: 'upload' },
   { label: 'Online', zone: 'online', stages: [], doors: ONLINE_IDS },
 ]
@@ -758,7 +777,7 @@ function FactsCard({ door }: { door: Door }) {
 
 
 /** The order the invitation walks the doors in: the data's own. */
-const SWEEP: DoorId[] = ['live', 'runner', 'desktop', 'browser', 'api', 'mcp']
+const SWEEP: DoorId[] = ['live', 'runtime', 'desktop', 'browser', 'api', 'mcp']
 const SWEEP_MS = 1100
 const SWEEP_ROUNDS = 2
 
@@ -851,9 +870,11 @@ export function DoorsExplorer({
 
   const door = doors.find((d) => d.id === active)!
   const script = scripts[door.id]
+  // The ecosystem's rule names what stays rather than "nothing": Oxynet Runtime, its door, makes
+  // one connection out, the daily licence check, which carries no recording and no result.
   const rules: Record<Zone, string> = {
     device: 'Nothing leaves the cart.',
-    ecosystem: 'Nothing leaves your systems.',
+    ecosystem: 'No recording or result leaves your systems.',
     network: 'The file leaves your systems, not your network.',
     online: `The file leaves your network. The parsed record is deleted after ${retentionHours} hours.`,
   }

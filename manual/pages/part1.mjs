@@ -138,7 +138,7 @@ export function aiEra() {
   const main = `
     ${eyebrow(`Part One ${SEP} 1.4`)}
     ${h1('One engine, from the cart to the cloud', 'margin-bottom:14px')}
-    <p style="font-size:17px;line-height:1.5;color:${L.strong};font-weight:500;margin:0 0 18px;max-width:620px">Oxynet goes in at any layer of the CPET pipeline: on the device and inside your own systems, with Oxynet Runner, custom work built with you; on your own computer once the test is exported, with Oxynet Desktop; and online, through the browser, REST or MCP.</p>
+    <p style="font-size:17px;line-height:1.5;color:${L.strong};font-weight:500;margin:0 0 18px;max-width:620px">Oxynet goes in at any layer of the CPET pipeline: on your own servers, with Oxynet Runtime; on your own computer once the test is exported, with Oxynet Desktop; online, through the browser, REST or MCP; and, later, on the device.</p>
     ${figCollective()}
     ${caption(`Breath by breath as the cart wrote it, stacked into channels, and read by models trained on ${CORPUS.tests}. With no model named, the best measured method for the recording answers, usually a committee of Oxynet's models. The same recording on the same model version returns the same answer, and every response names the model and the version.`, 'max-width:620px')}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px">
@@ -148,8 +148,8 @@ export function aiEra() {
     </div>
     <div style="margin-top:18px">
       ${where('Cloud', 'The hosted API. Nothing to deploy, models always current.', icons.cloud)}
-      ${where('Local', 'Oxynet Desktop, on a computer inside the institution, for recordings that must not leave it (preview). Oxynet Runner, the same engine inside your own systems such as REDCap, is custom work built with you.', icons.local)}
-      ${where('Device', 'Oxynet Runner on the device, for interpretation during the test: custom work with the manufacturer. Live thresholds need models that read a test as it runs, which is research.', icons.device)}
+      ${where('Local', 'Oxynet Desktop, on a computer inside the institution, for recordings that must not leave it (preview). Oxynet Runtime, the same API in one container on your own servers, one licence per organisation.', icons.local)}
+      ${where('Device', 'Oxynet Runtime on the device, for interpretation during the test, is later: joint work with the manufacturer. Live thresholds need models that read a test as it runs, which is research.', icons.device)}
     </div>`
 
   return page({ id: 'p8', body: rh('1.4 From the cart to the cloud') + wide(main) + folio('8') })

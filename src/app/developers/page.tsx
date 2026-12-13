@@ -35,10 +35,10 @@ const PATHS = [
     status: 'available' as const,
   },
   {
-    label: 'Desktop and local',
+    label: 'Desktop and Runtime',
     href: '/developers/partners#deployment',
-    who: 'Laboratories and partners whose recordings must not leave the institution.',
-    body: 'Oxynet Desktop runs the analyses offline on one computer, one licence per computer, in preview. Oxynet Runner, the same engine inside your own systems such as REDCap or on the device, is custom work built with you.',
+    who: 'Laboratories and organisations whose recordings must not leave their own computers or servers.',
+    body: 'Oxynet Desktop runs the analyses offline on one computer, one licence per computer, in preview. Oxynet Runtime runs the same /v1 API in one Linux container on your own servers or with your health-data host, one licence per organisation.',
     status: 'arrangement' as const,
   },
 ]

@@ -12,8 +12,8 @@ import { PROVIDER } from '../legal'
 
 export const DOCS = {
   /** Bump when a page changes in a way an integrator would care about. */
-  version: '1.10',
-  updated: '2026-12-11',
+  version: '1.11',
+  updated: '2026-12-13',
   /** The only API version that exists. Matches `info.version` in the OpenAPI schema. */
   apiVersion: 'v1',
 } as const
@@ -103,8 +103,17 @@ export const MAILTO = {
     "Name and organisation:\nThis computer's code (one line per computer, saying which is which):\n\n" +
       'Anything else you would like to tell us:\n'
   ),
-  runner: mailto(
-    'Oxynet Runner',
-    'Where CPET tests are stored today (REDCap, a database, a shared folder):\nCart and software:\nWhy the data cannot leave the network:\n'
+  // Runtime's licence: one per organisation (oxynet-runtime docs/spec.md, section 6). The answers
+  // say where it will run and how many containers, which the licence records, and where the tests
+  // live, because connecting Runtime to a REDCap or a vendor's software is work done with them.
+  runtime: mailto(
+    'Oxynet Runtime licence',
+    'Name:\nRole:\nOrganisation and website:\n' +
+      'Where it will run (Scalingo, Heroku, your own servers with Docker, other):\n' +
+      'How many containers:\n' +
+      'Which analyses (vt / eov / substrate):\n' +
+      'Where your CPET tests live today (REDCap, vendor software, a database, a shared folder):\n' +
+      'Metabolic cart and software (with version):\n\n' +
+      'Anything else you would like to tell us:\n'
   ),
 } as const
