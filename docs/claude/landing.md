@@ -98,8 +98,7 @@ section 2 and is the way to everything else.
   the hover and the walking highlight stay as built.
 - **Action:** the map itself (choose a block). Each block's panel keeps its own one button.
 - **Then one link card:** "Exercise Thresholds integrates Oxynet", to
-  exercisethresholds.com/oxynet (founder, 2026-11-30: reported as an integration, nothing
-  else said). The same card is on `/integration`.
+  exercisethresholds.com/oxynet (founder, 2026-11-30). The same card is on `/integration`.
 - **Placed right after section 2** (founder, 2026-11-30): once a visitor has seen what
   Oxynet adds, the next question is whether their data rules allow it at all.
 - **Leaves:**

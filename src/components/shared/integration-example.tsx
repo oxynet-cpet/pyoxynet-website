@@ -5,9 +5,8 @@ export const INTEGRATION_URL = 'https://www.exercisethresholds.com/oxynet'
 
 /**
  * One integration in use, shown as a link card (founder, 2026-11-30):
- * Exercise Thresholds integrates Oxynet. It is reported as an integration and
- * nothing else, so no other relationship is described wherever it appears.
- * On the landing page under the map, and on /integration.
+ * Exercise Thresholds integrates Oxynet. On the landing page under the map,
+ * and on /integration.
  */
 export function IntegrationExample({ className }: { className?: string }) {
   return (

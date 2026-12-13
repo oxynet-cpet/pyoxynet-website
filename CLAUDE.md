@@ -72,10 +72,10 @@ product, not the ceiling. Seven rules that have been decided:
    a model architecture. Keep the stack talk in the package section, where researchers
    are the audience.
 2. **The app is the destination.** Every product CTA points at `app.oxynet.net`.
-   Exercise Thresholds is credited in the footer acknowledgments, and since 2026-11-30 it
-   is shown as an integration in use (`integration-example.tsx`, linking to
-   exercisethresholds.com/oxynet). The founder's instruction: report it as an integration
-   and say nothing else about it.
+   Since 2026-11-30 Exercise Thresholds is shown as an integration in use
+   (`integration-example.tsx`, linking to exercisethresholds.com/oxynet), with the copy in
+   `docs/claude/landing.md`. Any other sentence about it follows the workspace's
+   `docs/workspace/wording.md`.
 3. **No em dashes in anything a user or an agent reads.** Not in the site copy, not in
    the app UI, not in the served text documents. Use a full stop, a comma, a colon or
    parentheses. The one exception is the bare dash used as an empty-cell placeholder in a
