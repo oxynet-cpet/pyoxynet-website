@@ -33,7 +33,7 @@ export function mission() {
     ${lead('CPET data is abundant. Physiological interpretation is still fragmented.', 'margin-bottom:14px')}
     <p style="font-size:17px;line-height:1.5;color:${L.body};margin:0 0 18px;max-width:620px">Oxynet is the computational layer that turns cardiopulmonary exercise test signals into structured, reproducible physiological measurements, independent of device, protocol or software.</p>
     <div>${figTransform()}</div>
-    ${caption(`Every point is one breath of one real test. On the left, the file as the cart exported it. In the middle, the same breaths placed into intensity domains with both thresholds located, ${api.vt.provenance.latency_ms.toFixed(0)} milliseconds of model time later. On the right, a ventilatory rhythm the file was never asked about.`, 'max-width:620px')}
+    ${caption(`Every point is one second of one real test, an example published with pyoxynet so anyone can rerun it. On the left, the recording as it arrives. In the middle, the same points placed into intensity domains with both thresholds located, ${api.vt.provenance.latency_ms.toFixed(0)} milliseconds of model time later. On the right, from the same call, the fuel used at each intensity${api.substrate.crossover?.found ? `, with carbohydrate becoming the larger fuel at ${api.substrate.crossover.pct_vo2peak} per cent of peak oxygen uptake` : ''}.`, 'max-width:620px')}
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid ${L.line};display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
       ${[
         ['Machine learning', 'Gradient-boosted trees and neural networks over the breath series, kept as versions in a registry that change as the evidence does.'],
@@ -140,7 +140,7 @@ export function aiEra() {
     ${h1('One engine, from the cart to the cloud', 'margin-bottom:14px')}
     <p style="font-size:17px;line-height:1.5;color:${L.strong};font-weight:500;margin:0 0 18px;max-width:620px">Oxynet goes in at any layer of the CPET pipeline: on your own servers, with Oxynet Runtime; on your own computer once the test is exported, with Oxynet Desktop; online, through the browser, REST or MCP; and, later, on the device.</p>
     ${figCollective()}
-    ${caption(`Breath by breath as the cart wrote it, stacked into channels, and read by models trained on ${CORPUS.tests}. With no model named, the best measured method for the recording answers, usually a committee of Oxynet's models. The same recording on the same model version returns the same answer, and every response names the model and the version.`, 'max-width:620px')}
+    ${caption(`A recording as it arrives, stacked into channels, and read by models trained on ${CORPUS.tests}. With no model named, the best measured method for the recording answers, usually a committee of Oxynet's models. The same recording on the same model version returns the same answer, and every response names the model and the version.`, 'max-width:620px')}
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px">
       ${who('Humans', 'The browser', 'A clinician or a researcher opens a test and reads it. No integration, no build.', false, icons.human)}
       ${who('Software', 'REST and OpenAPI', 'Your product calls the engine and renders the result in your own interface.', false, icons.software)}

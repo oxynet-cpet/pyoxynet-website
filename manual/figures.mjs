@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { L, GREEN, BLUE, ACCENT_TEXT, DOMAIN, SANS, MONO, WARN } from './tokens.mjs'
 import {
-  morletPower, logPeriods, rasterURI, ventilationRatio, layerURI, strengthAlpha,
+  ventilationRatio, layerURI, strengthAlpha,
   GRADED_BAND, STRENGTH_CAP, DETECTION_X, VE_RGB,
 } from './wavelet.mjs'
 import { CORPUS } from './config.mjs'
@@ -34,6 +34,29 @@ export const api = JSON.parse(readFileSync(join(here, 'data/api-results.json'), 
 const t = test.data.map((r) => r.t)
 const ch = (name) => test.data.map((r) => r[name])
 const TEND = api.upload.sampling.duration_s
+
+// Axes follow the recording, so a refresh on another test needs no new constants.
+/** The data's maximum rounded up to the step. */
+const upTo = (v, step) => Math.ceil(v / step) * step
+/** Values from `from`, every `step`, strictly below `top`. */
+const stepsBelow = (top, step, from = step) => {
+  const out = []
+  for (let v = from; v < top; v += step) out.push(v)
+  return out
+}
+const maxOf = (name) => Math.max(...ch(name))
+/**
+ * Seconds ticks every 200 s inside the record, clear of its last tenth, where
+ * the unit label sits.
+ */
+const timeTicks = () => stepsBelow(TEND * 0.9, 200, 0)
+
+// The resting span the substrate analysis dropped before taking its windows, as
+// the API reported it. That boundary is the start of exercise as far as this
+// recording is concerned, so it is drawn rather than guessed.
+const RESTING = Number(
+  api.substrate.flags.find((f) => f.code === 'trimmed_to_exercise')?.detail.match(/(\d+) resting samples/)?.[1] ?? 0)
+const REST_END = t[RESTING]
 
 /** Rolling mean. Legibility only, and every caption says so. */
 function smooth(y, k = 9) {
@@ -73,7 +96,7 @@ const svg = (w, h, label, inner) =>
  * The thresholds against oxygen uptake, which is the axis a physiologist reads
  * them on, in the two panels the diagnosis is actually made from.
  *
- * Above: ventilation against oxygen uptake, every breath coloured by the domain
+ * Above: ventilation against oxygen uptake, every sample coloured by the domain
  * the model assigned it. Below: the ventilatory equivalents, where the textbook
  * criteria live. VT1 sits at the nadir of the equivalent for oxygen while the
  * one for carbon dioxide is still flat; VT2 sits where the carbon dioxide
@@ -89,9 +112,10 @@ export function figThresholds({ W = 670 } = {}) {
   const H = B.y1 + 38
   const { vt1_time_s: VT1, vt2_time_s: VT2, vt1_vo2_ml_min: v1, vt2_vo2_ml_min: v2 } = api.vt.findings
   const vo2 = ch('VO2')
-  const XMAX = 2500
+  const XMAX = upTo(Math.max(...vo2), 500)
+  const VEMAX = upTo(maxOf('VE'), 50)
 
-  const pa = panel({ x0: AX, x1: X1, y0: A.y0, y1: A.y1, vmin: 0, vmax: 130, tmin: 0, tmax: XMAX })
+  const pa = panel({ x0: AX, x1: X1, y0: A.y0, y1: A.y1, vmin: 0, vmax: VEMAX, tmin: 0, tmax: XMAX })
   const pb = panel({ x0: AX, x1: X1, y0: B.y0, y1: B.y1, vmin: 20, vmax: 60, tmin: 0, tmax: XMAX })
   const domainOf = (tv) => (tv < VT1 ? DOMAIN.moderate : tv < VT2 ? DOMAIN.heavy : DOMAIN.severe)
 
@@ -142,10 +166,10 @@ export function figThresholds({ W = 670 } = {}) {
     .join('')
 
   const grids =
-    [40, 80, 120].map((v) => gridline(AX, X1, pa.sy(v), v)).join('') +
+    stepsBelow(VEMAX, 50).map((v) => gridline(AX, X1, pa.sy(v), v)).join('') +
     [30, 40, 50].map((v) => gridline(AX, X1, pb.sy(v), v)).join('')
 
-  const ticks = [500, 1000, 1500, 2000]
+  const ticks = stepsBelow(XMAX, 1000)
     .map((v) => `<text x="${fmt(pa.sx(v))}" y="${B.y1 + 16}" font-family="${MONO}" font-size="9" fill="${L.faint}" text-anchor="middle">${v}</text>`)
     .join('')
 
@@ -154,7 +178,7 @@ export function figThresholds({ W = 670 } = {}) {
     `<text x="${x + 9}" y="${y + 3.4}" font-family="${MONO}" font-size="9.5" fill="${L.subtle}">${text}</text>`
 
   return svg(W, H,
-    'Ventilation and the ventilatory equivalents against oxygen uptake, breath by breath, coloured by intensity domain, with the model thresholds marked',
+    'Ventilation and the ventilatory equivalents against oxygen uptake, one point per sample, coloured by intensity domain, with the model thresholds marked',
     bands + grids + veDots + eqDots + marks +
       axisLabel(0, A.y0 - 8, 'Ventilation', 'start') +
       unitLabel(X1, A.y0 - 8, 'L/min') +
@@ -171,29 +195,31 @@ export function figThresholds({ W = 670 } = {}) {
  *
  * No intensity domains here on purpose: domains are physiology, and this page
  * is about whether the trace can be believed before any physiology is claimed.
- * What it shows is what conditioning has to deal with: a raw breath series, the
- * conditioned trace through it, the breaths a robust rule flags as outliers,
+ * What it shows is what conditioning has to deal with: a raw series, the
+ * conditioned trace through it, the samples a robust rule flags as outliers,
  * and where the engine placed the exercise phase.
  */
 export function figIntegrity({ W = 670 } = {}) {
   const AX = 52
   const X1 = W - 6
+  const veMax = upTo(maxOf('VE'), 50)
+  const vo2Max = upTo(maxOf('VO2'), 1000)
   const PANELS = [
-    { key: 'VE', label: 'Ventilation', unit: 'L/min', max: 130, ticks: [40, 80, 120] },
-    { key: 'VO2', label: 'Oxygen uptake', unit: 'mL/min', max: 2600, ticks: [1000, 2000] },
+    { key: 'VE', label: 'Ventilation', unit: 'L/min', max: veMax, ticks: stepsBelow(veMax, 50) },
+    { key: 'VO2', label: 'Oxygen uptake', unit: 'mL/min', max: vo2Max, ticks: stepsBelow(vo2Max, 1000) },
   ]
   const PH = 118
   const GAP = 44
   const TOP = 42
   const H = TOP + PANELS.length * (PH + GAP) + 4
+  const restEnd = REST_END
 
-  // The engine reported that 37 resting samples were dropped before the
-  // substrate windows were taken. That boundary is the start of exercise as
-  // far as this recording is concerned, so it is drawn rather than guessed.
-  const restEnd = t[37]
-
-  /** Rolling median, and the robust deviation from it. */
-  const rollingMedian = (y, k = 9) =>
+  /**
+   * Rolling median, and the robust deviation from it, over about 25 seconds of
+   * the recording whatever its sampling: nine breaths of a breath-by-breath file.
+   */
+  const K = 2 * Math.round(12.5 / (api.upload.sampling.raw_interval_s || 2.7)) + 1
+  const rollingMedian = (y, k = Math.max(9, K)) =>
     y.map((_, i) => {
       const a = Math.max(0, i - (k >> 1))
       const b = Math.min(y.length, i + (k >> 1) + 1)
@@ -210,7 +236,7 @@ export function figIntegrity({ W = 670 } = {}) {
     const mad = sorted[sorted.length >> 1] || 1
     const p = panel({ x0: AX, x1: X1, y0, y1, vmin: 0, vmax: cfg.max, tmin: 0, tmax: TEND })
 
-    const rest =
+    const rest = !RESTING ? '' :
       `<rect x="${AX}" y="${y0}" width="${fmt(p.sx(restEnd) - AX)}" height="${PH}" fill="${L.surface}" opacity=".7"/>` +
       `<text x="${fmt((AX + p.sx(restEnd)) / 2)}" y="${y0 + 13}" font-family="${MONO}" font-size="8.5" fill="${L.faint}" text-anchor="middle">rest, excluded</text>` +
       `<line x1="${fmt(p.sx(restEnd))}" y1="${y0}" x2="${fmt(p.sx(restEnd))}" y2="${y1}" stroke="${L.faint}" stroke-width="1" stroke-dasharray="3 3"/>` +
@@ -232,7 +258,7 @@ export function figIntegrity({ W = 670 } = {}) {
     const nFlagged = resid.filter((r) => r > 4 * mad).length
 
     const ticks = pi === PANELS.length - 1
-      ? [0, 200, 400, 600, 800].map((tv) =>
+      ? timeTicks().map((tv) =>
           `<text x="${fmt(p.sx(tv))}" y="${y1 + 15}" font-family="${MONO}" font-size="9" fill="${L.faint}" text-anchor="middle">${tv}</text>`).join('') +
         unitLabel(X1, y1 + 15, 'seconds')
       : ''
@@ -241,67 +267,67 @@ export function figIntegrity({ W = 670 } = {}) {
       rest + grids + dots + line + flags +
       axisLabel(0, y0 - 8, cfg.label, 'start') +
       unitLabel(X1, y0 - 8, cfg.unit) +
-      `<text x="${fmt(X1)}" y="${y1 + 15}" font-family="${MONO}" font-size="8.5" fill="${WARN}" text-anchor="end">${pi === 1 ? '' : nFlagged + ' breaths beyond 4 MAD'}</text>` +
+      `<text x="${fmt(X1)}" y="${y1 + 15}" font-family="${MONO}" font-size="8.5" fill="${WARN}" text-anchor="end">${pi === 1 ? '' : nFlagged + ' samples beyond 4 MAD'}</text>` +
       ticks
     )
   }).join('')
 
   return svg(W, H,
-    'Two raw breath series with the conditioned trace through them, the breaths a robust rule flags as outliers, and the excluded resting phase',
+    'Two raw series with the conditioned trace through them, the samples a robust rule flags as outliers, and the excluded resting phase',
     panels)
 }
 
 // ============================================================== 2.4  OSCILLATION
+/**
+ * Ventilation and end-tidal carbon dioxide through the exercise the analysis
+ * read. This edition's recording has no episode, so nothing is boxed: an
+ * episode would need its band and its period drawn from the event the API then
+ * returns, so the build stops rather than draw a figure that no longer says
+ * what the API said.
+ */
 export function figOscillation({ W = 670, COMPACT = false } = {}) {
+  if ((api.eov.n_events ?? 0) > 0) {
+    throw new Error('the reference recording now has an oscillation episode: draw it in figOscillation and figWavelet')
+  }
   const AX = 46
   const X1 = W - 6
   const A = COMPACT ? { y0: 44, y1: 116 } : { y0: 46, y1: 170 }
   const B = COMPACT ? { y0: 148, y1: 214 } : { y0: 208, y1: 312 }
   const H = B.y1 + 30
-  const ev = api.eov.event
-  const T0 = 520
-  const T1 = 700
+  const T0 = REST_END
+  const T1 = TEND
 
   const idx = t.map((v, i) => [v, i]).filter(([v]) => v >= T0 && v <= T1).map(([, i]) => i)
   const tw = idx.map((i) => t[i])
   const ve = idx.map((i) => ch('VE')[i])
   const co2 = idx.map((i) => ch('PetCO2')[i])
+  const veLo = Math.floor(Math.min(...ve) / 20) * 20
+  const veHi = upTo(Math.max(...ve), 20)
+  const coLo = Math.floor(Math.min(...co2)) - 1
+  const coHi = Math.ceil(Math.max(...co2)) + 1
 
-  const pa = panel({ x0: AX, x1: X1, y0: A.y0, y1: A.y1, vmin: 35, vmax: 80, tmin: T0, tmax: T1 })
-  const pb = panel({ x0: AX, x1: X1, y0: B.y0, y1: B.y1, vmin: 30, vmax: 38, tmin: T0, tmax: T1 })
+  const pa = panel({ x0: AX, x1: X1, y0: A.y0, y1: A.y1, vmin: veLo, vmax: veHi, tmin: T0, tmax: T1 })
+  const pb = panel({ x0: AX, x1: X1, y0: B.y0, y1: B.y1, vmin: coLo, vmax: coHi, tmin: T0, tmax: T1 })
 
-  const evX = pa.sx(ev.t_start)
-  const evW = pa.sx(ev.t_end) - evX
-  const band =
-    `<rect x="${fmt(evX)}" y="${A.y0}" width="${fmt(evW)}" height="${B.y1 - A.y0}" fill="${WARN}" opacity="0.07"/>` +
-    `<rect x="${fmt(evX)}" y="${A.y0 - 26}" width="${fmt(evW)}" height="3" fill="${WARN}"/>` +
-    `<text x="${fmt(evX + evW / 2)}" y="${A.y0 - 32}" font-family="${MONO}" font-size="9.5" letter-spacing=".08em" fill="${WARN}" text-anchor="middle">flagged, not graded</text>`
+  const none =
+    `<text x="${fmt((AX + X1) / 2)}" y="${A.y0 - 22}" font-family="${MONO}" font-size="9.5" letter-spacing=".08em" fill="${L.subtle}" text-anchor="middle">no episode reported, nothing graded</text>`
 
   const grids =
-    [40, 55, 70].map((v) => gridline(AX, X1, pa.sy(v), v)).join('') +
-    [31, 34, 37].map((v) => gridline(AX, X1, pb.sy(v), v)).join('')
+    stepsBelow(veHi, 60, veLo + 60).map((v) => gridline(AX, X1, pa.sy(v), v)).join('') +
+    stepsBelow(coHi, 5, Math.ceil((coLo + 1) / 5) * 5).map((v) => gridline(AX, X1, pb.sy(v), v)).join('')
 
-  const ticks = [540, 580, 620, 660]
+  const ticks = stepsBelow(T1 - 0.1 * (T1 - T0), 100, Math.ceil(T0 / 100) * 100)
     .map((v) => `<text x="${fmt(pa.sx(v))}" y="${B.y1 + 16}" font-family="${MONO}" font-size="9" fill="${L.faint}" text-anchor="middle">${v}</text>`)
     .join('')
-
-  // The period, drawn to scale so the reader can measure it off the page.
-  const pStart = ev.t_start + 4
-  const per =
-    `<line x1="${fmt(pa.sx(pStart))}" y1="${A.y0 + 12}" x2="${fmt(pa.sx(pStart + ev.period_peak_s))}" y2="${A.y0 + 12}" stroke="${L.strong}" stroke-width="1"/>` +
-    `<line x1="${fmt(pa.sx(pStart))}" y1="${A.y0 + 8}" x2="${fmt(pa.sx(pStart))}" y2="${A.y0 + 16}" stroke="${L.strong}" stroke-width="1"/>` +
-    `<line x1="${fmt(pa.sx(pStart + ev.period_peak_s))}" y1="${A.y0 + 8}" x2="${fmt(pa.sx(pStart + ev.period_peak_s))}" y2="${A.y0 + 16}" stroke="${L.strong}" stroke-width="1"/>` +
-    `<text x="${fmt(pa.sx(pStart + ev.period_peak_s) + 6)}" y="${A.y0 + 15.5}" font-family="${MONO}" font-size="9.5" fill="${L.strong}">${fmt(ev.period_peak_s, 0)} s</text>`
 
   return svg(
     W,
     H,
-    'Ventilation and end-tidal carbon dioxide through the flagged oscillation, with carbon dioxide moving in antiphase',
-    band +
+    'Ventilation and end-tidal carbon dioxide through the exercise the oscillation analysis read, with no episode reported',
+    none +
       grids +
-      pa.line(tw, ve, BLUE) +
-      pb.line(tw, co2, ACCENT_TEXT) +
-      per +
+      pa.line(tw, ve, BLUE, 1.4) +
+      pb.line(tw, co2, ACCENT_TEXT, 1.4) +
       axisLabel(AX - 8, A.y0 - 8, 'V̇E') +
       unitLabel(X1, A.y0 - 8, 'L/min') +
       axisLabel(AX - 8, B.y0 - 8, 'PetCO₂') +
@@ -324,24 +350,41 @@ export function figSubstrate({ W = 670 } = {}) {
   const H = B.y1 + 46
   const s = api.substrate
   const w = s.windows
-  const XMIN = 38
+  const XMIN = Math.floor(Math.min(...w.map((d) => d.pct_vo2peak)) / 10) * 10 - 2
   const XMAX = 102
+  const gas = w.flatMap((d) => [d.vo2, d.vco2])
+  const fat = w.map((d) => d.fat_g_min)
+  const gMin = Math.floor(Math.min(...gas))
+  const gMax = upTo(Math.max(...gas) * 1.05, 0.5)
+  const fMin = Math.floor((Math.min(...fat) - 0.1) * 5) / 5
+  const fMax = Math.ceil((Math.max(...fat) + 0.1) * 5) / 5
+  const cMax = upTo(Math.max(...w.map((d) => d.cho_g_min)) * 1.05, 1)
+  // Multiples of a step inside a range, as exact decimals.
+  const multiples = (lo, hi, step) => {
+    const out = []
+    for (let k = Math.ceil(lo / step + 1e-9); k * step < hi - 1e-9; k++) out.push(Math.round(k * step * 10) / 10)
+    return out
+  }
 
-  const pg = panel({ x0: AX, x1: X1, y0: G.y0, y1: G.y1, vmin: 0.8, vmax: 3.0, tmin: XMIN, tmax: XMAX })
-  const pa = panel({ x0: AX, x1: X1, y0: A.y0, y1: A.y1, vmin: -0.9, vmax: 0.3, tmin: XMIN, tmax: XMAX })
-  const pb = panel({ x0: AX, x1: X1, y0: B.y0, y1: B.y1, vmin: 0, vmax: 5.5, tmin: XMIN, tmax: XMAX })
+  const pg = panel({ x0: AX, x1: X1, y0: G.y0, y1: G.y1, vmin: gMin, vmax: gMax, tmin: XMIN, tmax: XMAX })
+  const pa = panel({ x0: AX, x1: X1, y0: A.y0, y1: A.y1, vmin: fMin, vmax: fMax, tmin: XMIN, tmax: XMAX })
+  const pb = panel({ x0: AX, x1: X1, y0: B.y0, y1: B.y1, vmin: 0, vmax: cMax, tmin: XMIN, tmax: XMAX })
 
   const boundX = pg.sx(w.find((d) => !d.fat_valid).pct_vo2peak)
   const bound =
     `<rect x="${fmt(boundX)}" y="${G.y0}" width="${fmt(X1 - boundX)}" height="${B.y1 - G.y0}" fill="${WARN}" opacity=".055"/>` +
     `<line x1="${fmt(boundX)}" y1="${G.y0 - 26}" x2="${fmt(boundX)}" y2="${B.y1}" stroke="${WARN}" stroke-width="1" stroke-dasharray="4 3"/>` +
     `<rect x="${fmt(boundX)}" y="${G.y0 - 26}" width="${fmt(X1 - boundX)}" height="3" fill="${WARN}"/>` +
-    `<text x="${fmt(boundX + 7)}" y="${G.y0 - 32}" font-family="${MONO}" font-size="9.5" fill="${WARN}">V̇CO₂ above V̇O₂: RER over 1.0, fat becomes a bound</text>`
+    // The label runs right from the boundary while there is room for it, and
+    // ends at the panel's edge when the boundary sits late in the test.
+    (X1 - boundX > 300
+      ? `<text x="${fmt(boundX + 7)}" y="${G.y0 - 32}" font-family="${MONO}" font-size="9.5" fill="${WARN}">V̇CO₂ above V̇O₂: RER over 1.0, fat becomes a bound</text>`
+      : `<text x="${fmt(X1)}" y="${G.y0 - 32}" font-family="${MONO}" font-size="9.5" fill="${WARN}" text-anchor="end">V̇CO₂ above V̇O₂: RER over 1.0, fat becomes a bound</text>`)
 
   const grids =
-    [1, 2, 3].map((v) => gridline(AX, X1, pg.sy(v), v)).join('') +
-    [-0.8, -0.4, 0, 0.2].map((v) => gridline(AX, X1, pa.sy(v), v)).join('') +
-    [0, 2, 4].map((v) => gridline(AX, X1, pb.sy(v), v)).join('')
+    multiples(gMin, gMax, 1).map((v) => gridline(AX, X1, pg.sy(v), v)).join('') +
+    multiples(fMin, fMax, 0.4).map((v) => gridline(AX, X1, pa.sy(v), v)).join('') +
+    multiples(0, cMax, 2).concat([0]).map((v) => gridline(AX, X1, pb.sy(v), v)).join('')
   const zero = `<line x1="${AX}" y1="${fmt(pa.sy(0))}" x2="${X1}" y2="${fmt(pa.sy(0))}" stroke="${L.surface}" stroke-width="1.5"/>`
 
   const ticks = [40, 50, 60, 70, 80, 90, 100]
@@ -369,8 +412,8 @@ export function figSubstrate({ W = 670 } = {}) {
   const fatmax =
     `<line x1="${fmt(fx)}" y1="${G.y0}" x2="${fmt(fx)}" y2="${B.y1}" stroke="${L.strong}" stroke-width="1.4" stroke-dasharray="4 3"/>` +
     `<circle cx="${fmt(fx)}" cy="${fmt(fy)}" r="6.5" fill="none" stroke="${L.strong}" stroke-width="2"/>` +
-    `<rect x="${fmt(fx + 10)}" y="${fmt(pa.sy(-0.55))}" width="108" height="18" rx="3" fill="${L.strong}"/>` +
-    `<text x="${fmt(fx + 18)}" y="${fmt(pa.sy(-0.55) + 13)}" font-family="${MONO}" font-size="10" fill="${L.bg}">FATMAX ${fmt(fm.pct_vo2peak)} %</text>`
+    `<rect x="${fmt(fx + 10)}" y="${fmt(pa.sy(fMin + 0.25 * (fMax - fMin)))}" width="108" height="18" rx="3" fill="${L.strong}"/>` +
+    `<text x="${fmt(fx + 18)}" y="${fmt(pa.sy(fMin + 0.25 * (fMax - fMin)) + 13)}" font-family="${MONO}" font-size="10" fill="${L.bg}">FATMAX ${fmt(fm.pct_vo2peak)} %</text>`
 
   const key = (x, y, colour, text) =>
     `<circle cx="${x}" cy="${y}" r="3.6" fill="${colour}"/>` +
@@ -466,39 +509,27 @@ export function figLoop({ W = 670 } = {}) {
  * The wavelet map, drawn the way the Oxynet application draws it since core
  * v91: the ventilation layer (the one the episode boxes are found on) in red,
  * its opacity on one fixed log scale of multiples of this recording's own
- * background, the edges of the record hatched, and the episode boxed in white,
- * dotted because it is outside the 25 to 140 s band Oxynet grades.
+ * background, the edges of the record hatched, and the 25 to 140 s band Oxynet
+ * grades marked.
  *
  * See the note at the top of wavelet.mjs: the raster is computed here from the
- * same ventilation trace with core's own construction, and the box and
- * everything quantitative about it came back from the API. The build checks the
- * two agree: the map's peak inside the box must be the API's clarity.
+ * same ventilation trace with core's own construction. The API reported no
+ * episode on this edition's recording, so no box is drawn; an episode would need
+ * its box from the event the API returns, so the build stops if one appears.
  */
-const SEPDOT = '·'
 export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
   const AX = 46
   const X1 = W - 6
   const P = { y0: 30, y1: HEIGHT - 62 }
   const H = HEIGHT
-  const ev = api.eov.event
+  // The figure is honest only while the map says what the API said.
+  if ((api.eov.n_events ?? 0) > 0) {
+    throw new Error('the reference recording now has an oscillation episode: box it in figWavelet from the event the API returned')
+  }
   const map = ventilationRatio(t, ch('VE'))
   const uri = layerURI(map)
   const PLO = map.periods[map.periods.length - 1]
   const PHI = map.periods[0]
-
-  // The figure is honest only while the map says what the API said.
-  let peak = 0
-  map.rows.forEach((row, k) => {
-    const p = map.periods[k]
-    if (p < ev.period_lo_s || p > ev.period_hi_s) return
-    row.forEach((v, c) => {
-      const tt = map.t0 + c
-      if (tt >= ev.t_start && tt <= ev.t_end && v > peak) peak = v
-    })
-  })
-  if (Math.abs(peak - ev.clarity) > 0.1 * ev.clarity) {
-    throw new Error(`wavelet map disagrees with the API: peak ${peak.toFixed(2)} inside the box, clarity ${ev.clarity}`)
-  }
 
   const tMin = map.t0
   const tMax = map.t0 + map.n - 1
@@ -513,7 +544,7 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
     .join('')
 
   const tTicks = [0, 200, 400, 600, 800]
-    .filter((v) => v >= tMin && v <= tMax)
+    .filter((v) => v >= tMin && v <= tMin + 0.9 * (tMax - tMin))
     .map((v) =>
       `<line x1="${fmt(xOf(v))}" y1="${P.y1}" x2="${fmt(xOf(v))}" y2="${P.y1 + 3}" stroke="${L.faint}" stroke-width="1"/>` +
       `<text x="${fmt(xOf(v))}" y="${P.y1 + 15}" font-family="${MONO}" font-size="9" fill="${L.faint}" text-anchor="middle">${v}</text>`)
@@ -540,32 +571,8 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
     `<g clip-path="url(#wv-clip)"><path d="${edgePath('left')}" fill="url(#wv-hatch)"/>` +
     `<path d="${edgePath('right')}" fill="url(#wv-hatch)"/></g>`
 
-  // The episode, exactly as the application boxes it: white, the line style
-  // saying whether CO2 confirmed it and whether it was graded.
-  const style = !ev.graded ? 'dotted' : ev.corroborated ? 'solid' : 'dashed'
-  const dash = { solid: '', dashed: ' stroke-dasharray="6 4"', dotted: ' stroke-dasharray="1.5 3"' }[style]
-  const meaning = { solid: 'confirmed by CO₂', dashed: 'not confirmed by CO₂', dotted: 'outside the graded band' }[style]
-  const bx = xOf(ev.t_start)
-  const bw = xOf(ev.t_end) - bx
-  const by = yOf(ev.period_hi_s)
-  const bh = yOf(ev.period_lo_s) - by
-  const box = (() => {
-    // The episode sits low on a log period axis, so the label goes ABOVE the
-    // box, and its width comes from the text rather than a guess.
-    const label = `${ev.t_start.toFixed(0)} to ${ev.t_end.toFixed(0)} s ${SEPDOT} ${ev.period_lo_s.toFixed(0)} to ${ev.period_hi_s.toFixed(0)} s ${SEPDOT} ${meaning}`
-    const lw = label.length * 5.5 + 18
-    const lx = Math.max(AX + 2, Math.min(bx + bw / 2 - lw / 2, X1 - lw - 2))
-    const ly = by - 26
-    return (
-      `<rect x="${fmt(bx)}" y="${fmt(by)}" width="${fmt(bw)}" height="${fmt(bh)}" fill="none" stroke="#ffffff" stroke-width="1.8"${dash}/>` +
-      `<line x1="${fmt(bx + bw / 2)}" y1="${fmt(by)}" x2="${fmt(bx + bw / 2)}" y2="${fmt(ly + 17)}" stroke="#ffffff" stroke-width="1"/>` +
-      `<rect x="${fmt(lx)}" y="${fmt(ly)}" width="${fmt(lw)}" height="17" rx="3" fill="${L.strong}"/>` +
-      `<text x="${fmt(lx + lw / 2)}" y="${fmt(ly + 12)}" font-family="${MONO}" font-size="9" fill="${L.bg}" text-anchor="middle">${label}</text>`
-    )
-  })()
-
-  // The band Oxynet grades, so the reader can see the episode sitting outside
-  // it rather than being told.
+  // The band Oxynet grades, so the reader can see where an episode would have
+  // to sit to be graded.
   const gLo = yOf(GRADED_BAND[1])
   const gHi = yOf(GRADED_BAND[0])
   const band =
@@ -597,13 +604,12 @@ export function figWavelet({ W = 670, H: HEIGHT = 276 } = {}) {
   return svg(
     W,
     H,
-    'The ventilation layer of the oscillation map, time against oscillation period on one fixed strength scale, with the detected episode boxed, the band Oxynet grades marked and the edges of the record hatched',
+    'The ventilation layer of the oscillation map, time against oscillation period on one fixed strength scale, with no episode reported, the band Oxynet grades marked and the edges of the record hatched',
     `<rect x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" fill="#000"/>` +
       `<image href="${uri}" x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" preserveAspectRatio="none"/>` +
       edges +
       `<rect x="${AX}" y="${P.y0}" width="${fmt(X1 - AX)}" height="${P.y1 - P.y0}" fill="none" stroke="${L.line}" stroke-width="1"/>` +
       band +
-      box +
       pTicks +
       tTicks +
       axisLabel(0, P.y0 - 8, 'Oscillation period', 'start') +
@@ -701,7 +707,7 @@ export function figSignature({ S = 386 } = {}) {
   const Y0 = 30
   const Y1 = S - 46
   // One scale for both axes, so a slope of one is a line at 45 degrees.
-  const MAX = 3000
+  const MAX = upTo(Math.max(maxOf('VO2'), maxOf('VCO2')), 1000)
   const { vt1_time_s: VT1, vt2_time_s: VT2, vt1_vo2_ml_min: v1, vt2_vo2_ml_min: v2 } = api.vt.findings
   const vo2 = ch('VO2')
   const vco2 = ch('VCO2')
@@ -715,7 +721,7 @@ export function figSignature({ S = 386 } = {}) {
     `<rect x="${fmt(sx(v1))}" y="${Y0}" width="${fmt(sx(v2) - sx(v1))}" height="${Y1 - Y0}" fill="${DARK_DOMAIN.heavy}" opacity=".05"/>` +
     `<rect x="${fmt(sx(v2))}" y="${Y0}" width="${fmt(X1 - sx(v2))}" height="${Y1 - Y0}" fill="${DARK_DOMAIN.severe}" opacity=".05"/>`
 
-  const grid = [1000, 2000, 3000]
+  const grid = stepsBelow(MAX + 1, 1000)
     .map((v) =>
       `<line x1="${fmt(sx(v))}" y1="${Y0}" x2="${fmt(sx(v))}" y2="${Y1}" stroke="#242424" stroke-width=".8"/>` +
       `<text x="${fmt(sx(v))}" y="${Y1 + 14}" text-anchor="middle" fill="#666" font-size="8.5" font-family="${MONO}">${v}</text>` +
@@ -747,7 +753,7 @@ export function figSignature({ S = 386 } = {}) {
     .join('')
 
   return `<div style="background:#0d0d0d;border-radius:12px;width:${S}px;margin:0 auto">
-  ${svg(S, S, 'Carbon dioxide output against oxygen uptake, breath by breath on identical scales, each breath coloured by the intensity domain the model assigned',
+  ${svg(S, S, 'Carbon dioxide output against oxygen uptake, one point per sample on identical scales, each coloured by the intensity domain the model assigned',
     bands + grid + identity + dots + marks +
     `<text x="${fmt((AX + X1) / 2)}" y="${S - 10}" text-anchor="middle" fill="#888" font-size="9.5" font-family="${MONO}">V̇O₂ (mL/min)</text>` +
     `<text x="13" y="${fmt((Y0 + Y1) / 2)}" text-anchor="middle" fill="#888" font-size="9.5" font-family="${MONO}" transform="rotate(-90,13,${fmt((Y0 + Y1) / 2)})">V̇CO₂ (mL/min)</text>` +
@@ -758,7 +764,7 @@ export function figSignature({ S = 386 } = {}) {
 // ============================================================== TRANSFORM
 /**
  * The story in one strip: a file arrives as an undifferentiated cloud of
- * breaths, and comes back structured. The latency between them is the real
+ * samples, and comes back structured. The latency between them is the real
  * one the API reported.
  */
 export function figTransform({ OUTER = 670, PAD = 16 } = {}) {
@@ -767,10 +773,10 @@ export function figTransform({ OUTER = 670, PAD = 16 } = {}) {
   const panelW = (W - 2 * 46) / 3
   const panelH = 148
   const Y = 26
-  const { vt1_time_s: VT1, vt2_time_s: VT2, vt1_vo2_ml_min: v1 } = api.vt.findings
+  const { vt1_time_s: VT1, vt2_time_s: VT2 } = api.vt.findings
   const vo2 = ch('VO2')
   const vco2 = ch('VCO2')
-  const MAX = 3000
+  const MAX = upTo(Math.max(maxOf('VO2'), maxOf('VCO2')), 1000)
 
   const scatter = (x0, coloured) => {
     const sx = (v) => x0 + 10 + (v / MAX) * (panelW - 20)
@@ -804,22 +810,47 @@ export function figTransform({ OUTER = 670, PAD = 16 } = {}) {
     )
   }
 
-  const periods = logPeriods(15, 200, 24)
-  const uri = rasterURI(morletPower(t, ch('VE'), { dt: 2, periods }))
+  // The third panel: from the same call, the energy each fuel supplied at each
+  // intensity, from the substrate windows the API returned, so the two lines
+  // cross where the API puts the crossover. Fat is drawn only where it is a
+  // measurement (RER below 1.0); above that the API returns a bound.
+  const sw = api.substrate.windows
   const wx = 2 * (panelW + 46)
+  const xs = sw.map((d) => d.pct_vo2peak)
+  const xLo = Math.min(...xs)
+  const xHi = Math.max(...xs)
+  const yHi = Math.max(...sw.map((d) => Math.max(d.ee_cho_kcal_min, d.ee_fat_kcal_min)))
+  const fx = (v) => wx + 16 + ((v - xLo) / (xHi - xLo)) * (panelW - 32)
+  const fy = (v) => Y + panelH - 22 - (Math.max(0, v) / yHi) * (panelH - 50)
+  const FAT = '#4de9ac'
+  const CHO = '#7aa2f7'
+  const fuel = (rows, key, colour) =>
+    `<path d="M ${rows.map((d) => `${fmt(fx(d.pct_vo2peak))} ${fmt(fy(d[key]))}`).join(' L ')}" fill="none" stroke="${colour}" stroke-width="1.5"/>` +
+    rows.map((d) => `<circle cx="${fmt(fx(d.pct_vo2peak))}" cy="${fmt(fy(d[key]))}" r="2.3" fill="${colour}"/>`).join('')
+  const co = api.substrate.crossover
+  const cross = co?.found
+    ? `<line x1="${fmt(fx(co.pct_vo2peak))}" y1="${Y + 22}" x2="${fmt(fx(co.pct_vo2peak))}" y2="${Y + panelH - 22}" stroke="#8c8c8c" stroke-width="1" stroke-dasharray="3 3"/>` +
+      `<text x="${fmt(fx(co.pct_vo2peak) + 5)}" y="${Y + 30}" font-family="${MONO}" font-size="7.5" fill="#8c8c8c">crossover ${fmt(co.pct_vo2peak, 0)} %</text>`
+    : ''
+  const fuelPanel =
+    cross +
+    fuel(sw, 'ee_cho_kcal_min', CHO) +
+    fuel(sw.filter((d) => d.fat_valid), 'ee_fat_kcal_min', FAT) +
+    `<text x="${fmt(wx + 12)}" y="${Y + panelH - 8}" font-family="${MONO}" font-size="7.5" fill="${FAT}">fat</text>` +
+    `<text x="${fmt(wx + 34)}" y="${Y + panelH - 8}" font-family="${MONO}" font-size="7.5" fill="${CHO}">carbohydrate</text>` +
+    `<text x="${fmt(wx + panelW - 10)}" y="${Y + panelH - 8}" font-family="${MONO}" font-size="7.5" fill="#6b6b6b" text-anchor="end">% of peak V̇O₂</text>`
 
   const defs = `<defs><marker id="tr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#00dc82"/></marker></defs>`
 
   return `<div style="background:#0d0d0d;border-radius:12px;padding:14px ${PAD}px 8px">
-  ${svg(W, H, 'A file of undifferentiated breaths, the same breaths classified into intensity domains, and the oscillation map of the same recording',
+  ${svg(W, H, 'A recording as undifferentiated samples, the same samples classified into intensity domains, and the fat and carbohydrate use the same call returns, against intensity',
     defs +
       panel(0, 'RAW CPET', 'what you have') + scatter(0, false) +
       arrow(0, 'OXYNET') +
       panel(1, 'PHYSIOLOGICAL INTELLIGENCE', 'what you can get') + scatter(panelW + 46, true) +
       arrow(1, 'same call') +
-      panel(2, 'AND WHAT WAS HIDDEN IN IT', 'without asking for it') +
-      `<image href="${uri}" x="${fmt(wx + 8)}" y="${Y + 8}" width="${fmt(panelW - 16)}" height="${panelH - 16}" preserveAspectRatio="none"/>` +
-      '')}
+      panel(2, 'AND WHAT ELSE IT HOLDS', 'the fuel, from the same file') +
+      fuelPanel)}
   </div>`
 }
 
@@ -845,8 +876,8 @@ export function figProductView({ W = 670 } = {}) {
   const { vt1_vo2_ml_min: v1, vt2_vo2_ml_min: v2 } = api.vt.findings
   const vo2 = ch('VO2')
   const vco2 = ch('VCO2')
-  const XMAX = 2600
-  const YMAX = 3000
+  const XMAX = upTo(maxOf('VO2'), 500)
+  const YMAX = upTo(maxOf('VCO2'), 500)
   const sx = (v) => sc.x + 26 + (v / XMAX) * (sc.w - 34)
   const sy = (v) => sc.y + sc.h - 18 - (v / YMAX) * (sc.h - 30)
   const dom = (tv) => (tv < api.vt.findings.vt1_time_s ? 'moderate' : tv < api.vt.findings.vt2_time_s ? 'heavy' : 'severe')
@@ -858,8 +889,9 @@ export function figProductView({ W = 670 } = {}) {
     })
     .join('')
 
-  const periods = logPeriods(15, 200, 26)
-  const uri = rasterURI(morletPower(t, ch('VE'), { dt: 2, periods }))
+  // The map as the application draws it: the breathing layer against this
+  // recording's own background (see figWavelet).
+  const uri = layerURI(ventilationRatio(t, ch('VE')))
 
   const tile = (i, label, value) => {
     const w = (tiles.w - 12) / 2
@@ -891,10 +923,10 @@ export function figProductView({ W = 670 } = {}) {
       `<rect x="${fmt(wv.x)}" y="${fmt(wv.y)}" width="${fmt(wv.w)}" height="${fmt(wv.h)}" rx="7" fill="#111111" stroke="#242424"/>` +
       `<image href="${uri}" x="${fmt(wv.x + 4)}" y="${fmt(wv.y + 16)}" width="${fmt(wv.w - 8)}" height="${fmt(wv.h - 22)}" preserveAspectRatio="none"/>` +
       `<text x="${fmt(wv.x + 10)}" y="${fmt(wv.y + 12)}" font-family="${MONO}" font-size="7" letter-spacing=".1em" fill="#8c8c8c">VENTILATORY OSCILLATION MAP</text>` +
-      tile(0, 'VT1', '1605 mL/min') +
-      tile(1, 'VT2', '2029 mL/min') +
-      tile(2, 'PEAK VO2', '2307 mL/min') +
-      tile(3, 'FATMAX', '42.3 %')
+      tile(0, 'VT1', `${Math.round(v1)} mL/min`) +
+      tile(1, 'VT2', `${Math.round(v2)} mL/min`) +
+      tile(2, 'PEAK VO2', `${Math.round(api.metrics.vo2max)} mL/min`) +
+      tile(3, 'FATMAX', `${api.substrate.fatmax.pct_vo2peak} %`)
   )
 }
 
@@ -976,7 +1008,7 @@ export function figProbabilities({ W = 670 } = {}) {
       `<text x="${fmt(sx(tv))}" y="${Y0 - 6}" font-family="${MONO}" font-size="9" fill="${L.strong}" text-anchor="middle">${name} ${tv} s</text>`)
     .join('')
 
-  const ticks = [0, 200, 400, 600, 800]
+  const ticks = stepsBelow(tmax * 0.9, 200, 0)
     .map((v) => `<text x="${fmt(sx(v))}" y="${Y1 + 15}" font-family="${MONO}" font-size="9" fill="${L.faint}" text-anchor="middle">${v}</text>`)
     .join('')
 
@@ -1080,12 +1112,13 @@ export function figCollective({ OUTER = 670, PAD = 16 } = {}) {
   const ix = 3 * (pw + gap)
   const { vt1_time_s: VT1, vt2_time_s: VT2 } = api.vt.findings
   const vo2 = ch('VO2')
-  const vmx = 2600
+  const vco2 = ch('VCO2')
+  const vmx = upTo(maxOf('VO2'), 500)
+  const cmx = upTo(maxOf('VCO2'), 500)
   const interp = t
     .map((tv, i) => {
-      if (vo2[i] > vmx) return ''
       const c = DARK_DOMAIN[tv < VT1 ? 'moderate' : tv < VT2 ? 'heavy' : 'severe']
-      return `<circle cx="${fmt(ix + 8 + (vo2[i] / vmx) * (pw - 16))}" cy="${fmt(Y + ph - 14 - (ch('VCO2')[i] / 3000) * (ph - 30))}" r="1.4" fill="${c}" fill-opacity=".75"/>`
+      return `<circle cx="${fmt(ix + 8 + (vo2[i] / vmx) * (pw - 16))}" cy="${fmt(Y + ph - 14 - (vco2[i] / cmx) * (ph - 30))}" r="1.4" fill="${c}" fill-opacity=".75"/>`
     })
     .join('') +
     `<text x="${fmt(ix + 8)}" y="${Y + ph - 6}" font-family="${MONO}" font-size="6.5" fill="#6b6b6b">VT1 · VT2 · domains · quality</text>`
@@ -1107,9 +1140,9 @@ export function figCollective({ OUTER = 670, PAD = 16 } = {}) {
       frame(2, 'COLLECTIVE INTELLIGENCE') + model +
       arrow(2, 'in ms') +
       frame(3, 'INTERPRETED') + interp +
-      caption(0, 'Breath by breath,') + caption(1, 'Stacked into channels,') +
+      caption(0, 'Second by second,') + caption(1, 'Stacked into channels,') +
       caption(2, 'Read by a model carrying') + caption(3, 'And returned as meaning.') +
-      `<text x="0" y="${Y + ph + 38}" font-family="${SANS}" font-size="9.5" fill="#8c8c8c">as the cart wrote it.</text>` +
+      `<text x="0" y="${Y + ph + 38}" font-family="${SANS}" font-size="9.5" fill="#8c8c8c">as it arrives.</text>` +
       `<text x="${fmt(pw + gap)}" y="${Y + ph + 38}" font-family="${SANS}" font-size="9.5" fill="#8c8c8c">not columns in a file.</text>` +
       `<text x="${fmt(2 * (pw + gap))}" y="${Y + ph + 38}" font-family="${SANS}" font-size="9.5" fill="#8c8c8c">thousands of expert labels.</text>` +
       `<text x="${fmt(3 * (pw + gap))}" y="${Y + ph + 38}" font-family="${SANS}" font-size="9.5" fill="#8c8c8c">carried into one answer.</text>`)}

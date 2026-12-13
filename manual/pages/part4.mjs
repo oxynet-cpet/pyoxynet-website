@@ -9,6 +9,7 @@ import { CONTACT, LINKS, CORPUS, VERSION, DATE } from '../config.mjs'
 import { xref } from '../toc.mjs'
 import { mark } from '../brand.mjs'
 import { groupedPublications } from '../publications.mjs'
+import { api } from '../figures.mjs'
 
 const rh = (right) => runhead(`Part Four ${SEP} Status, evidence and next steps`, right)
 
@@ -67,6 +68,8 @@ export function whatItIsNot() {
 
 // ------------------------------------------------------------------ p.30
 export function evidence() {
+  // The V-slope fit on the reference recording, as the API computed it.
+  const vs = api.metrics.landmarks.points.v_slope_breakpoint
   const status = (label, colour, bg, items) => `
     <div style="border:1px solid ${L.line};border-radius:11px;padding:15px 16px">
       <span style="font-family:${MONO};font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:${colour};background:${bg};border-radius:3px;padding:2.5px 7px">${label}</span>
@@ -100,7 +103,7 @@ export function evidence() {
       <div>
         <h3>The landmarks corroborate, they do not adjudicate</h3>
         <p style="font-size:13.5px;line-height:1.6;margin:0 0 9px">The engine can also compute the classical criteria: the V-slope and respiratory compensation break points, the ventilatory equivalent nadir, the end-tidal carbon dioxide peak. They are textbook rules evaluated on the file's own signal. They carry no confidence and they never override a model.</p>
-        <p style="font-size:13.5px;line-height:1.6;margin:0">On the reference recording the automated V-slope fit returned slopes of 1.30 and 1.42 either side of its break point. Slopes that barely differ mean no break point was found, and the response reports the fit so a reader can see it instead of being handed a number to trust.</p>
+        <p style="font-size:13.5px;line-height:1.6;margin:0">On the reference recording the automated V-slope fit placed its break point at ${vs.pct_vo2peak} per cent of peak oxygen uptake, with slopes of ${vs.slope_before.toFixed(2)} and ${vs.slope_after.toFixed(2)} either side, where the textbook expects the first below one. ${Math.abs(vs.t_s - api.vt.findings.vt1_time_s) > 60 ? `That is ${Math.round(Math.abs(vs.t_s - api.vt.findings.vt1_time_s))} seconds from where the models put VT1, and` : 'It sits near where the models put VT1, and'} the response reports the fit so a reader can see it instead of being handed a number to trust.</p>
       </div>
       <div>${railBlock('accent', 'Measured, then relied on',
         rp('Every model the service runs is measured against expert labels across centres before the router relies on it, and with no model named the method with the best measured record on that kind of test answers. Versions change as the evidence does.', true))}</div>
@@ -201,7 +204,7 @@ export function offer() {
       </div>
       <div style="opacity:.9">${mark({ width: 66, paint: GREEN, id: 'ofr' })}</div>
     </div>
-    ${caption(`Acknowledgments: the Exercise Thresholds application, and the laboratories whose cohorts made this work possible. Oxynet Manual v${VERSION}, ${DATE}. The API reference at ${extlink(LINKS.apiDocs)} is generated from the running service and is authoritative wherever it differs from this document.`, 'margin-top:10px;max-width:620px')}`
+    ${caption(`Oxynet Manual v${VERSION}, ${DATE}. The API reference at ${extlink(LINKS.apiDocs)} is generated from the running service and is authoritative wherever it differs from this document.`, 'margin-top:10px;max-width:620px')}`
 
   return page({ id: 'p32', body: rh('4.4 Routes to market') + wide(main) + folio('32') })
 }

@@ -37,9 +37,9 @@ and no build step beyond node.
 | `figures.mjs` | every figure, drawn as SVG from the reference recording |
 | `wavelet.mjs` | the Morlet transform and PNG encoder behind the oscillation map |
 | `pages/*.mjs` | the copy, one module per part |
-| `data/reference-test.json` | the de-identified recording every figure is drawn from |
+| `data/reference-test.json` | the recording every figure is drawn from: pyoxynet's example test `ramp_real_test_79.csv`, its one-second rows written as Oxynet's canonical JSON |
 | `data/api-results.json` | the recorded API responses every number in Part Two comes from |
-| `data/predictions.json` | the per-second class probabilities, from `predict_cpet` on the raw records |
+| `data/predictions.json` | the per-second class probabilities, from `POST /predict` (the route `predict_cpet` used) on the recording's rows |
 
 To change copy, edit the relevant `pages/*.mjs` and run `npm run manual`.
 
@@ -81,18 +81,26 @@ working. The rewrite is in `next.config.mjs`.
 ## Refreshing the worked examples
 
 Every number in Part Two is a real API response, recorded in
-`data/api-results.json`. Nothing is simulated, and the manual says so on page 2,
+`data/api-results.json` on a real test that anyone can rerun, since it ships with
+pyoxynet. Nothing is simulated, and the manual says so on page 2,
 so the numbers must not be hand-edited. To refresh them:
 
 1. `create_upload()`, then POST `data/reference-test.json` to the URL it returns.
 2. `analyze_vt`, `analyze_eov` and `analyze_substrate` on that `cpet_id` (one
    tool per analysis since 2026-10-21; REST `analyze` still takes the list).
 3. `compute_metrics(cpet_id, [...])` for the metrics block.
-4. Paste the responses into `data/api-results.json`, keeping `_provenance`
-   accurate, and rebuild.
+4. `POST /predict` with the recording's rows and `"model_name": "gandalf"` for
+   `data/predictions.json`.
+5. Paste the responses into `data/api-results.json`, keeping `_provenance`
+   accurate, and rebuild. Each analysis keeps its findings beside its envelope
+   and each metric its value, the shape the pages read.
 
-The figures redraw themselves from that file plus the reference recording, so
-correct data is all they need.
+Use a key shaped like a free sign-up key, so the manual shows what a new user
+gets. The figures redraw themselves from that file plus the reference
+recording, and take their axes from it, so correct data is all they need. The
+one exception is an oscillation episode: this edition's recording has none, and
+the build stops if a refresh returns one, because the episode then needs its box
+and its period drawn from the event the API returns.
 
 ## Known gaps, in priority order
 
@@ -106,8 +114,8 @@ correct data is all they need.
   rest / warm-up / exercise / recovery annotation is not on the MCP surface.
   Draw the bands when the API returns them.
 - **Two answers, both printed.** With no model named, `analyze_vt` answers
-  with the committee (600 and 761 s on the reference test since v86);
-  `predict_cpet` runs gandalf alone on the raw records (613 and 768 s).
+  with the committee (350 and 513 s on the reference test, 2026-12-13);
+  `POST /predict` runs gandalf alone on the raw rows (389 and 510 s).
   Section 2.3 states both. When either changes, refresh both data files
   together.
 - **Menlo appears in the PDF font table.** A handful of glyphs (`≤ ≥ →`) are

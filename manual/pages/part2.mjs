@@ -3,12 +3,27 @@
 import { L, GREEN, ACCENT_TEXT, BLUE, WARN, MONO } from '../tokens.mjs'
 import {
   page, runhead, folio, grid, wide, eyebrow, h1, stand,
-  railBlock, rp, callout, caption, code, table, betaChip, SEP,
+  railBlock, rp, callout, caption, code, betaChip, SEP, extlink,
 } from '../lib.mjs'
+import { LINKS } from '../config.mjs'
 import { xref } from '../toc.mjs'
 import { api, preds, figThresholds, figIntegrity, figOscillation, figSubstrate, figWavelet, figProbabilities } from '../figures.mjs'
 
 const rh = (right) => runhead(`Part Two ${SEP} What the engine measures`, right)
+
+/** A long string from the API, broken over payload lines at word boundaries. */
+function wrapped(text, width, indent) {
+  const lines = ['']
+  for (const word of text.split(' ')) {
+    const last = lines[lines.length - 1]
+    if (last && (last + ' ' + word).length > width) lines.push(word)
+    else lines[lines.length - 1] = last ? `${last} ${word}` : word
+  }
+  return lines.join('\n' + ' '.repeat(indent))
+}
+
+/** Small counts as words, at the start of a sentence. */
+const COUNT = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve']
 
 /** Four stat tiles under a figure. */
 function tiles(items, gap = 24) {
@@ -84,7 +99,7 @@ export function qualityLeft() {
     ${h1('Whether the numbers can be believed', 'max-width:560px;margin-bottom:14px')}
     ${stand('Before any physiology is reported, the engine establishes whether the recording can support it, in terms that describe the file, not the patient.', 'max-width:600px;margin-bottom:8px')}
     <div style="margin-top:20px">${figIntegrity()}</div>
-    ${caption(`Two raw breath series exactly as the cart wrote them, with a conditioned trace running through each. The ringed breaths sit more than four median absolute deviations from the local median: that rule is applied here, to show what conditioning has to contend with, and is not a flag the API returns. The shaded span at the start is the resting portion the substrate analysis dropped before taking its windows, ${api.substrate.flags[0].detail.match(/(\d+) resting samples/)[1]} samples of it. The intensity domains are not drawn on this figure. They are a physiological result, and this page is about whether the recording can support one.`, 'max-width:620px')}
+    ${caption(`Two raw series exactly as the recording holds them, one value per second, with a conditioned trace running through each. The ringed samples sit more than four median absolute deviations from the local median: that rule is applied here, to show what conditioning has to contend with, and is not a flag the API returns. The shaded span at the start is the resting portion the substrate analysis dropped before taking its windows, ${api.substrate.flags[0].detail.match(/(\d+) resting samples/)[1]} samples of it. The intensity domains are not drawn on this figure. They are a physiological result, and this page is about whether the recording can support one.`, 'max-width:620px')}
     ${columns([
       ['Gas agreement', 'Do the channels behave as the physiology requires? A cart with a drifting analyser fails here while every individual trace still looks plausible.'],
       ['Sampling adequacy', 'Which oscillation periods can this file resolve at all? Coarse sampling narrows the searchable band; it does not invalidate the recording, and the narrowing is reported.'],
@@ -99,7 +114,7 @@ export function qualityRight() {
   const m = api.metrics
   const payload = `{
   "gas_quality": {
-    "verdict": "confirmed",
+    "verdict": "${m.gas_quality.verdict}",
     "n_checks": ${m.gas_quality.n_checks},
     "n_passed": ${m.gas_quality.n_passed},
     "vco2_coherence": ${m.gas_quality.vco2_coherence},
@@ -109,11 +124,11 @@ export function qualityRight() {
     "raw_interval_s": ${m.sampling_adequacy.raw_interval_s},
     "period_floor_s": ${m.sampling_adequacy.period_floor_s},
     "period_ceiling_s": ${m.sampling_adequacy.period_ceiling_s},
-    "band_narrowed": false
+    "band_narrowed": ${m.sampling_adequacy.band_narrowed}
   },
   "clock_integrity": {
     "raw_span_s": ${m.clock_integrity.raw_span_s},
-    "repair_applied": false
+    "repair_applied": ${m.clock_integrity.repair_applied}
   }
 }`
 
@@ -138,11 +153,11 @@ export function thresholdsLeft() {
     ${h1('Where VT1 and VT2 sit, and whether they are there at all', 'max-width:560px;margin-bottom:14px')}
     ${stand('The entry product, and the part most often read differently by two competent people looking at the same test.', 'max-width:600px;margin-bottom:4px')}
     <div style="margin-top:14px">${figThresholds()}</div>
-    ${caption('Both panels against oxygen uptake, which is the axis these are read on, breath by breath and unsmoothed. Above, ventilation. Below, the ventilatory equivalents, where the textbook criteria live: VT1 sits at the nadir of the equivalent for oxygen while the one for carbon dioxide is still flat, and VT2 where the carbon dioxide equivalent turns up as well. The equivalents come from the file\'s own columns and the dashed lines are what the model returned, so the reader can judge whether the two agree.', 'max-width:620px')}
+    ${caption('Both panels against oxygen uptake, which is the axis these are read on, every sample, unsmoothed. Above, ventilation. Below, the ventilatory equivalents, where the textbook criteria live: VT1 sits at the nadir of the equivalent for oxygen while the one for carbon dioxide is still flat, and VT2 where the carbon dioxide equivalent turns up as well. The equivalents come from the file\'s own columns and the dashed lines are what the model returned, so the reader can judge whether the two agree.', 'max-width:620px')}
     <div style="margin-top:14px;padding-top:12px;border-top:1px solid ${L.line}">
       <h3 style="margin-bottom:6px">What one network emits</h3>
       ${figProbabilities()}
-      ${caption(`Three class probabilities every second, stacked, from one of Oxynet's networks, called on the breath records directly. Its thresholds are a detector run over these curves, which is why a subject who never leaves the moderate domain never produces a crossing: here ${preds._provenance.vt1_time_s} and ${preds._provenance.vt2_time_s} seconds. The answer opposite, given when no model is named, comes from a committee of Oxynet's models, which emits no such curves: ${api.vt.findings.vt1_time_s} and ${api.vt.findings.vt2_time_s} seconds.`, 'max-width:620px')}
+      ${caption(`Three class probabilities every second, stacked, from one of Oxynet's networks, called on the recording's rows directly. Its thresholds are a detector run over these curves, which is why a subject who never leaves the moderate domain never produces a crossing: here ${preds._provenance.vt1_time_s} and ${preds._provenance.vt2_time_s} seconds. The answer opposite, given when no model is named, comes from a committee of Oxynet's models, which emits no such curves: ${api.vt.findings.vt1_time_s} and ${api.vt.findings.vt2_time_s} seconds.`, 'max-width:620px')}
     </div>`
 
   return page({ id: 'p15', body: rh('2.3 Ventilatory thresholds') + wide(main) + folio('15') })
@@ -152,7 +167,6 @@ export function thresholdsLeft() {
 export function thresholdsRight() {
   const f = api.vt.findings
   const p = api.vt.provenance
-  const s = api.stored_labels
   const payload = `{
   "analysis": "vt",
   "status": "ok",
@@ -171,24 +185,13 @@ export function thresholdsRight() {
     "latency_ms": ${p.latency_ms}
   }
 }`
-  // From the recorded responses, never typed: the thresholds moved when the default
-  // became the committee (v86), and typed rows kept gandalf's.
-  const n = (x) => Math.round(x).toLocaleString('en-GB')
-  const d = (a, b) => { const v = Math.round(b - a); return `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v)}` }
-  const rows = [
-    ['VT1', n(s.vt1_vo2_ml_min), n(f.vt1_vo2_ml_min), d(s.vt1_vo2_ml_min, f.vt1_vo2_ml_min)],
-    ['VT2', n(s.vt2_vo2_ml_min), n(f.vt2_vo2_ml_min), d(s.vt2_vo2_ml_min, f.vt2_vo2_ml_min)],
-  ]
-
   const main = `
     ${payloadHead('POST /v1/cpet/&#123;id&#125;/analyze', '&#123;"analyses": ["vt"]&#125;')}
     ${code(payload)}
     <div style="display:grid;grid-template-columns:428px 212px;gap:30px;margin-top:20px;align-items:start">
       <div>
-        <h3>Against the label the file carried</h3>
-        <p style="font-size:13.5px;line-height:1.55;margin-bottom:12px">This export arrived with thresholds already stored in it, set by the clinician who ran the test. They were not shown to the model.</p>
-        ${table(['', 'Stored label', 'Oxynet', '&#916;'], rows, { align: ['left', 'right', 'right', 'right'] })}
-        ${caption('Oxygen uptake in mL/min. One test is an illustration, not an evaluation: a model is measured across centres before it is relied on.')}
+        <h3>One test is an illustration</h3>
+        <p style="font-size:13.5px;line-height:1.55;margin:0">The payload above is the service&rsquo;s answer for this recording, in the shape every answer takes. It is not evidence of accuracy, because one test cannot be. How close the answers come to thresholds marked by experienced exercise physiologists is measured on whole laboratories the models never trained on; the research page at ${extlink(LINKS.research)} reports how, and what held.</p>
       </div>
       <div>${railBlock('accent', 'Measured, then relied on',
         rp('Every model the service runs is measured against expert labels across centres before the router relies on it. With no model named, the best measured method answers.', true))}</div>
@@ -205,20 +208,21 @@ export function thresholdsRight() {
 
 // ------------------------------------------------------------------ p.17
 export function oscillationLeft() {
-  const e = api.eov.event
+  const e = api.eov
+  const m = e.margin
   const main = `
     ${eyebrow(`Part Two ${SEP} 2.4 ${SEP} Worked example`)}
     ${h1(`Oscillation, measured rather than declared${betaChip()}`, 'max-width:580px;margin-bottom:14px')}
-    ${stand('Conventionally reported as present or absent. What the engine returns is the rhythm itself, the evidence that it is real, and the reason it was not graded.', 'max-width:600px;margin-bottom:4px')}
+    ${stand('Conventionally reported as present or absent. What the engine returns is the answer with its reasons: what it looked for, how large a rhythm had to be, and whether the gases behind the answer can be trusted.', 'max-width:600px;margin-bottom:4px')}
     <div style="margin-top:10px">${figOscillation({ COMPACT: true })}</div>
-    ${caption(`The episode in the raw traces first: ventilation cycling while end-tidal carbon dioxide moves against it, ${Math.abs(e.phase_deg).toFixed(0)} degrees out of phase, which is what a disturbance in the ventilatory control loop does and what a movement artefact does not.`, 'max-width:620px;margin-bottom:8px')}
+    ${caption('Ventilation and end-tidal carbon dioxide through the exercise the analysis read. No episode was reported, so nothing is boxed and nothing graded.', 'max-width:620px;margin-bottom:8px')}
     <div>${figWavelet({ H: 194 })}</div>
-    ${caption(`The same view the Oxynet application draws: the breathing layer of its oscillation map, brighter where the rhythm stands further above this recording’s own background, on one fixed scale from 1 to 50 times. The box is dotted because the rhythm is outside the band Oxynet grades; hatching marks the record’s edges. The box and its numbers came back from the API. The map is computed from the same trace, as the engine computes it, because the API returns episodes without the raster.`, 'max-width:620px')}
+    ${caption(`The same view the Oxynet application draws: the breathing layer of its oscillation map, brighter where the rhythm stands further above this recording’s own background, on one fixed scale from 1 to 50 times; hatching marks the record’s edges. Where it passes three times the background the API still reported no episode, because an episode must also be sustained and swing at least 15 per cent of ventilation unless carbon dioxide confirms it. The map is computed from the same trace, as the engine computes it.`, 'max-width:620px')}
     ${tiles([
-      ['Period', `${e.period_peak_s.toFixed(0)} s`, `band ${e.period_lo_s.toFixed(0)} to ${e.period_hi_s.toFixed(0)} s`],
-      ['Amplitude', `${e.amplitude_pct_ve.toFixed(0)} %`, `of ventilation, ${e.amplitude_l_min.toFixed(1)} L/min`],
-      ['Clarity', `${e.clarity.toFixed(1)}×`, 'above this recording’s own background'],
-      ['Driven by', 'Rate', `${(e.drive_rf_fraction * 100).toFixed(0)} % breathing frequency`],
+      ['Grade', e.grade, 'nothing in the 25 to 140 s band'],
+      ['Episodes', `${e.n_events}`, 'reported, so none graded'],
+      ['Loop gain', m.loop_gain.toFixed(2), `at the ${m.period_s.toFixed(0)} s resonance`],
+      ['Gas quality', e.gas_quality, 'the traces behind the answer'],
     ], 14)}`
 
   return page({ id: 'p17', body: rh('2.4 Oscillatory ventilation') + wide(main) + folio('17') })
@@ -226,18 +230,25 @@ export function oscillationLeft() {
 
 // ------------------------------------------------------------------ p.18
 export function oscillationRight() {
-  const e = api.eov.event
+  const e = api.eov
+  const a = e.answers
   const payload = `{
   "analysis": "eov",
-  "grade": "none",
+  "status": "${e.status}",
   "findings": {
-    "period_peak_s": ${e.period_peak_s.toFixed(2)},
-    "amplitude_pct_ve": ${e.amplitude_pct_ve.toFixed(2)},
-    "clarity": ${e.clarity.toFixed(2)},
-    "co2_coupling": "${e.co2_coupling}",
-    "phase_deg": ${e.phase_deg.toFixed(1)},
-    "corroborated": true,
-    "graded": false
+    "grade": "${e.grade}",
+    "n_events": ${e.n_events},
+    "burden": ${e.burden.toFixed(1)},
+    "answers": {
+      "oscillating": { "state": "${a.oscillating.state}" },
+      "co2": { "state": "${a.co2.state}" },
+      "loop": { "state": "${a.loop.state}" }
+    },
+    "margin": {
+      "loop_gain": ${e.margin.loop_gain.toFixed(2)},
+      "period_s": ${e.margin.period_s.toFixed(1)}
+    },
+    "gas_quality": "${e.gas_quality}"
   }
 }`
 
@@ -246,9 +257,9 @@ export function oscillationRight() {
     <div style="display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:start">
       <div>${code(payload, { size: 10.5, width: 300 })}</div>
       <div>
-        <h3>Not graded, and not normal either</h3>
-        <p style="font-size:13.5px;line-height:1.6;margin-bottom:9px">The published definitions cover periods between roughly forty and one hundred and forty seconds, and Oxynet grades from twenty-five, because a short cycle is what a short delay in the control loop produces. This rhythm ran at twenty-one, so it falls outside both and the engine declines to grade it. The burden is returned as zero, which is the correct answer to the question that was asked.</p>
-        <p style="font-size:13.5px;line-height:1.6;margin:0">The rhythm is reported alongside the grade, so a corroborated oscillation 6.7 times above this recording’s background is not lost behind a negative answer. Which of the two matters in a given case is a clinical judgement.</p>
+        <h3>No, with the reasons</h3>
+        <p style="font-size:13.5px;line-height:1.6;margin-bottom:9px">The engine looks for cycles between twenty-five and one hundred and forty seconds that stand at least three times above the recording’s own background, are sustained, and swing at least 15 per cent of ventilation unless carbon dioxide confirms them. None did here, and the response says so question by question instead of returning a bare negative.</p>
+        <p style="font-size:13.5px;line-height:1.6;margin:0">A negative is only as good as the traces behind it, so the gases are checked too, and came back ${e.gas_quality}. The control loop is still described: ${a.loop.text}</p>
       </div>
     </div>
     <div style="margin-top:16px;border-left:2px solid ${WARN};padding-left:16px">
@@ -267,7 +278,7 @@ export function substrateLeft() {
     ${h1('Which fuel, at which intensity', 'max-width:560px;margin-bottom:14px')}
     ${stand('Fat and carbohydrate oxidation read from gas exchange by indirect calorimetry, so it runs on any test with oxygen uptake and carbon dioxide output, with or without an ergometer channel.', 'max-width:600px;margin-bottom:8px')}
     <div style="margin-top:18px">${figSubstrate()}</div>
-    ${caption(`Twelve 60-second windows from the reference recording, each one a measurement, not a fitted point. FATMAX at ${s.fatmax.pct_vo2peak} per cent of peak oxygen uptake is the turning point of a fitted cubic, not a measured sample. Beyond RER 1.0 the shaded region begins: there the exhaled carbon dioxide includes a non-metabolic part, the stoichiometry stops holding, and the fat figure is an upper bound that reads low and can read negative. Open markers are those bounds, drawn because hiding them would make the curve look better than the measurement is.${s.confidence?.level === 'low' ? ` The answer comes back marked low confidence: ${s.confidence.reasons.map((r) => r.message).join(' ')}` : ''}`, 'max-width:620px')}
+    ${caption(`${COUNT[s.n_windows] ?? s.n_windows} ${s.window_s}-second windows from the reference recording, each one a measurement, not a fitted point. FATMAX at ${s.fatmax.pct_vo2peak} per cent of peak oxygen uptake is the turning point of a fitted cubic, not a measured sample. Beyond RER 1.0 the shaded region begins: there the exhaled carbon dioxide includes a non-metabolic part, the stoichiometry stops holding, and the fat figure is an upper bound that reads low and can read negative. Open markers are those bounds, drawn because hiding them would make the curve look better than the measurement is.${s.confidence?.level === 'low' ? ` The answer comes back marked low confidence: ${s.confidence.reasons.map((r) => r.message).join(' ')}` : ''}`, 'max-width:620px')}
     ${tiles([
       ['FATMAX', `${s.fatmax.pct_vo2peak} %`, 'of peak oxygen uptake'],
       ['Peak fat rate', `${s.fatmax.fat_g_min} g/min`, `${s.fatmax.pct_ee_fat} % of energy`],
@@ -280,32 +291,31 @@ export function substrateLeft() {
 
 // ------------------------------------------------------------------ p.20
 export function substrateRight() {
+  const s = api.substrate
+  const fm = s.fatmax
+  const co = s.crossover
   const payload = `{
   "analysis": "substrate",
   "findings": {
-    "fatmax": { "found": true, "pct_vo2peak": 42.3,
-                "fat_g_min": 0.182, "load": null },
-    "crossover": {
-      "found": false,
-      "reason": "Carbohydrate was already the larger fuel
-                 at the lowest intensity measured."
-    },
+    "fatmax": { "found": ${fm.found}, "pct_vo2peak": ${fm.pct_vo2peak},
+                "fat_g_min": ${fm.fat_g_min}, "load": ${fm.load} },
+    "crossover": { "found": ${co.found},
+                   "pct_vo2peak": ${co.pct_vo2peak}, "load": ${co.load} },
     "efficiency": {
-      "available": false,
-      "reason": "Needs a work rate in watts. This test
-                 recorded no external load."
+      "available": ${s.efficiency.available},
+      "reason": "${wrapped(s.efficiency.reason, 40, 17)}"
     }
   },
-  "confidence": { "level": "${api.substrate.confidence.level}", "reasons": [
-    { "code": "${api.substrate.confidence.reasons[0]?.code ?? ''}", ... } ] }
+  "confidence": { "level": "${s.confidence.level}", "reasons": [
+    { "code": "${s.confidence.reasons[0]?.code ?? ''}", ... } ] }
 }`
 
   const main = `
     ${payloadHead('POST /v1/cpet/&#123;id&#125;/analyze', '&#123;"analyses": ["substrate"]&#125;')}
     ${code(payload, { size: 11 })}
     <div style="margin-top:18px;padding-top:16px;border-top:1px solid ${L.line}">
-      <h3>Two refusals</h3>
-      <p style="font-size:14px;line-height:1.6;margin-bottom:10px">The crossover was not found, and the engine says why: carbohydrate was already the larger fuel at the lowest intensity this protocol reached, so the crossover lies below anything the test covered. That is a fact about the protocol, not a missing value. Returning the lowest measured point as the crossover would report something this test cannot support.</p>
+      <h3>A crossover, and a refusal</h3>
+      <p style="font-size:14px;line-height:1.6;margin-bottom:10px">The crossover came back at ${co.pct_vo2peak} per cent of peak oxygen uptake: below it fat supplied the larger share of the energy, above it carbohydrate did. Like FATMAX it is read off the windows of a ramp, so the caveat below applies to it too.</p>
       <p style="font-size:14px;line-height:1.6;margin:0">Gross efficiency was refused outright. It is mechanical work over metabolic energy and this export carries no work rate. Watts could be back-calculated from oxygen uptake, but only by assuming the efficiency the calculation is meant to measure, so the engine declines instead of returning a circular number.</p>
     </div>
     <div style="margin-top:14px">${callout(`One more caveat rides in the response and belongs in any report built on it: these windows are clock bins on a ramp, not steady-state stages. Nothing settled, so FATMAX reads high and is not comparable with a value from a graded test. Every window in the response is marked <span class="mono" style="font-size:11.5px">settled: false</span>, and the summary metric reports the same thing as <span class="mono" style="font-size:11.5px">steady_state</span>.`)}</div>

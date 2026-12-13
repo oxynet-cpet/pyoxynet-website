@@ -85,10 +85,10 @@ export default function OutputsPage() {
         <Callout className="mb-6" title="Where these come from">
           <p>
             Real responses from the live API, recorded on {RECORDED.taken} (analysis version{' '}
-            {RECORDED.analysisVersion}) against the de-identified reference recording used in the
-            manual. They were stored for the manual, which kept only the fields it prints, and some
-            nesting was flattened, so live fields such as <code>confidence</code> and{' '}
-            <code>preprocessing</code> may be missing here; the <Link href="#envelope">envelope above</Link>{' '}
+            {RECORDED.analysisVersion}) against the manual&apos;s reference recording, a real test
+            published with pyoxynet, so anyone can rerun it. They were stored for the manual, and some
+            nesting was flattened, so live fields such as <code>preprocessing</code> may be missing
+            here; the <Link href="#envelope">envelope above</Link>{' '}
             lists every field a live response carries. Nothing below was typed by hand.
           </p>
         </Callout>
@@ -104,8 +104,8 @@ export default function OutputsPage() {
         <Prose className="mb-4">
           <p className="text-sm">
             Beta: developed on a single heart-failure cohort, transportability untested. The
-            finding here is an oscillation too fast for the EOV definitions, flagged and not graded,
-            with the gas analysis confirmed sound. Fields shown as stored for the manual.
+            finding here: {results.eov.verdict.headline.toLowerCase()}, with the gas analysis{' '}
+            {results.eov.gas_quality}. Fields shown as stored for the manual.
           </p>
         </Prose>
         <CodeBlock code={JSON.stringify(eov, null, 2)} lang="json" copy />
@@ -114,8 +114,10 @@ export default function OutputsPage() {
         <Prose className="mb-4">
           <p className="text-sm">
             <code>windows</code> cut to the first 2 of {results.substrate.windows.length}. The{' '}
-            <code>flags</code> are the part to read: RER above 1.0 in half the windows, so the fat
-            rate there is a bound, not a measurement. The equations are returned in{' '}
+            <code>flags</code> are the part to read: RER above 1.0 in{' '}
+            {results.substrate.windows.filter((w) => !w.fat_valid).length} of{' '}
+            {results.substrate.windows.length} windows, so the fat rate there is a bound, not a
+            measurement. The equations are returned in{' '}
             <code>method</code>.
           </p>
         </Prose>

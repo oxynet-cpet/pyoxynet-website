@@ -141,8 +141,8 @@ export default function QuickStartPage() {
           <p>
             <code>analyze</code> returns <code>{'{cpet_id, results: [...]}'}</code>, one envelope
             per analysis, all the same shape. This is the threshold envelope as recorded from the
-            live API on {RECORDED.taken} for the manual&apos;s reference recording (a de-identified
-            real test, not the synthetic sample):
+            live API on {RECORDED.taken} for the manual&apos;s reference recording (a real test
+            published with pyoxynet, not the synthetic sample):
           </p>
         </Prose>
         <CodeBlock code={JSON.stringify(vt, null, 2)} lang="json" filename={`analyze → results[0]  ·  analysis_version ${RECORDED.analysisVersion}`} copy />

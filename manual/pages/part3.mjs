@@ -178,17 +178,16 @@ export function mcp() {
   const vt = api.vt.findings
   const r = (x) => Math.round(x)
   const transcript =
-    turn('You', L.faint, `<span style="font-size:14.5px;line-height:1.55;color:${L.strong};font-weight:500">Analyse the test in ~/exports/R5-T3.json. Is there oscillatory ventilation?</span>`) +
-    tool('create_upload() &nbsp;→&nbsp; $ curl -F "file=@R5-T3.json"',
-      'cpet_id: cpet_7485262aa3f7 · canonical_json (detected)\n353 breaths · 969 s · Work: absent, and nothing is inferred from V̇O₂') +
+    turn('You', L.faint, `<span style="font-size:14.5px;line-height:1.55;color:${L.strong};font-weight:500">Analyse the test in ~/exports/reference-test.json. Is there oscillatory ventilation?</span>`) +
+    tool('create_upload() &nbsp;→&nbsp; $ curl -F "file=@reference-test.json"',
+      `cpet_id: ${api._provenance.cpet_id} · ${api.upload.format} (${api.upload.format_confidence})\n${api.upload.sampling.n_raw} samples · ${api.upload.sampling.duration_s} s · Work: ${api.upload.load.available ? 'present' : 'absent, and nothing is inferred from V̇O₂'}`) +
     tool('analyze_vt(cpet_id) · analyze_eov(cpet_id)',
-      `vt  → VT1 ${r(vt.vt1_time_s)} s / ${r(vt.vt1_vo2_ml_min)} mL/min · VT2 ${r(vt.vt2_time_s)} s / ${r(vt.vt2_vo2_ml_min)} mL/min · quality ${api.vt.quality}\neov → grade "none" · 1 event flagged, not graded · gas quality confirmed`) +
+      `vt  → VT1 ${r(vt.vt1_time_s)} s / ${r(vt.vt1_vo2_ml_min)} mL/min · VT2 ${r(vt.vt2_time_s)} s / ${r(vt.vt2_vo2_ml_min)} mL/min · quality ${api.vt.quality}\neov → grade "${api.eov.grade}" · ${api.eov.n_events} episodes · gas quality ${api.eov.gas_quality}`) +
     turn('Agent', L.faint,
-      `<span style="font-size:14.5px;line-height:1.6;color:${L.body}"><b style="color:${L.strong}">Not by the graded definition, and that is not the whole answer.</b>
-       Oxynet found one rhythm, from 9.8 to 10.5 minutes: breathing cycled every 21 seconds, swinging 17 % of ventilation,
-       6.7 times above this recording&rsquo;s own background, with end-tidal CO₂ moving in antiphase to corroborate it.
-       That period is faster than the 40 to 140 seconds the EOV definitions cover, so it is flagged and not graded.
-       <span style="display:block;margin-top:8px;color:${L.subtle};font-size:13.5px">Oscillation analysis is beta and was developed on a single heart-failure cohort, so treat this as a research finding. There is no work-rate channel in this export, so nothing here is read against a work rate.</span></span>`)
+      `<span style="font-size:14.5px;line-height:1.6;color:${L.body}"><b style="color:${L.strong}">No.</b>
+       Oxynet found no oscillatory breathing: no cycle between 25 and 140 seconds was large enough to report,
+       and the gas traces behind that answer were confirmed sound, so it is a finding about breathing, not about the analyser.
+       <span style="display:block;margin-top:8px;color:${L.subtle};font-size:13.5px">Oscillation analysis is beta: it was developed on a single heart-failure cohort and its transportability is untested, so treat this as a research finding. There is no work-rate channel in this export, so nothing here is read against a work rate.</span></span>`)
 
   const main = `
     ${eyebrow(`Part Three ${SEP} 3.4`)}
